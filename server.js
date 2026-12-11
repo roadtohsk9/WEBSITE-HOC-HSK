@@ -112,7 +112,53 @@ app.use(session({
   cookie: { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', maxAge: 1000 * 60 * 60 * 12 }
 }));
 app.use('/uploads', express.static(UPLOAD_DIR));
-app.use(express.static(path.join(__dirname, 'public')));
+// ======================================
+// ROAD TO HSK 9 - ROUTE TRANG WEB
+// ======================================
+
+const PUBLIC_DIR = path.join(__dirname, 'public');
+
+// Phục vụ file trong thư mục uploads
+app.use('/uploads', express.static(UPLOAD_DIR));
+
+// Hàm mở trang HTML
+const sendPublicPage = (filename) => {
+  return (req, res, next) => {
+    res.sendFile(
+      path.join(PUBLIC_DIR, filename),
+      (err) => {
+        if (err) {
+          console.error('Không tìm thấy trang:', filename, err);
+          next(err);
+        }
+      }
+    );
+  };
+};
+
+// Trang chủ học viên
+app.get('/', sendPublicPage('index.html'));
+
+// Trang quản trị Admin
+app.get(
+  ['/admin', '/admin/', '/admin.html'],
+  sendPublicPage('admin.html')
+);
+
+// Trang học tập
+app.get(
+  ['/learn', '/learn/', '/learn.html'],
+  sendPublicPage('learn.html')
+);
+
+// Phòng luyện HSKK
+app.get(
+  ['/hskk', '/hskk/', '/hskk.html'],
+  sendPublicPage('hskk.html')
+);
+
+// Phục vụ CSS, JavaScript, hình ảnh
+app.use(express.static(PUBLIC_DIR));
 
 const requireLogin = (req, res, next) => req.session.user ? next() : res.status(401).json({ error: 'Vui lòng đăng nhập.' });
 const requireAdmin = (req, res, next) => req.session.user?.role === 'admin' ? next() : res.status(403).json({ error: 'Chỉ quản trị viên được thực hiện thao tác này.' });
