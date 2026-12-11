@@ -1,0 +1,390 @@
+{
+  "users": [
+    {
+      "id": "admin-1",
+      "username": "admin",
+      "passwordHash": "$2a$10$JdeIcPrdvX4NwTf39nh.He3EfL9sB1t/nPR4N3T6TpU21fMsKQgl.",
+      "role": "admin",
+      "createdAt": "2026-12-10T07:37:18.224Z"
+    },
+    {
+      "id": "student-1",
+      "username": "hskstudent",
+      "passwordHash": "$2a$10$9u7Dk2s1n1xYiYUQJNB9M..6sruFXtpa6RajNMCpsLOqtJArrBzLy",
+      "role": "student",
+      "createdAt": "2026-12-10T07:37:18.224Z",
+      "access": [
+        "hsk3",
+        "hsk4",
+        "hsk5",
+        "hsk6"
+      ]
+    },
+    {
+      "id": "user-9c6389d6ef69",
+      "username": "bantest",
+      "passwordHash": "$2a$10$TOmYKli3PPSAyPQvlBtzout0zm9vhpJactvMZtsTeYGOPIsQCOPeu",
+      "role": "student",
+      "access": [
+        "hsk3",
+        "hsk5"
+      ],
+      "createdAt": "2026-12-10T08:00:02.467Z"
+    }
+  ],
+  "courses": [
+    {
+      "id": "hsk3",
+      "name": "HSK 3",
+      "level": 3,
+      "description": "Nền tảng trung cấp · Bài khóa và bài tập"
+    },
+    {
+      "id": "hsk4",
+      "name": "HSK 4",
+      "level": 4,
+      "description": "Mở rộng vốn từ và khả năng diễn đạt"
+    },
+    {
+      "id": "hsk5",
+      "name": "HSK 5",
+      "level": 5,
+      "description": "Đọc hiểu chuyên sâu và diễn đạt học thuật"
+    },
+    {
+      "id": "hsk6",
+      "name": "HSK 6",
+      "level": 6,
+      "description": "Nâng cao · Phân tích và lập luận"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "sample-hsk3-lesson-1",
+      "courseId": "hsk3",
+      "bookType": "textbook",
+      "unitTitle": "BÀI KHÓA SỐ 1 · 自律成长",
+      "sectionTitle": "Phần 1 · Bài khóa chính",
+      "title": "自律让生活更美好",
+      "subtitle": "Kỷ luật tự giác giúp cuộc sống tốt đẹp hơn",
+      "content": "每个人都希望自己能够不断进步，但是进步不是一天就能实现的。\n\n自律是一种重要的能力。它不是要求我们每天都做到完美，而是帮助我们在面对困难时，仍然坚持自己的目标。\n\n例如，我们可以每天安排三十分钟学习汉语，复习新词，听一段录音，并且记录自己的问题。时间长了，这些小习惯就会带来很大的变化。\n\n当然，学习过程中也会遇到压力。这个时候，我们不应该因为一次失败就放弃，而应该调整计划，继续努力。真正的成长，来自每天一点一点的积累。",
+      "pinyin": "Měi ge rén dōu xīwàng zìjǐ nénggòu búduàn jìnbù... ",
+      "translation": "Ai cũng mong bản thân không ngừng tiến bộ, nhưng sự tiến bộ không thể đạt được chỉ trong một ngày. Tự giác là một năng lực quan trọng. Đó không phải là yêu cầu chúng ta ngày nào cũng hoàn hảo, mà là giúp ta kiên trì với mục tiêu khi gặp khó khăn.",
+      "audioUrl": "",
+      "imageUrl": "",
+      "vocabulary": [
+        {
+          "hanzi": "自律",
+          "pinyin": "zìlǜ",
+          "meaning": "tự giác, kỷ luật bản thân",
+          "example": "自律是一种重要的能力。"
+        },
+        {
+          "hanzi": "进步",
+          "pinyin": "jìnbù",
+          "meaning": "tiến bộ",
+          "example": "每个人都希望自己能够不断进步。"
+        },
+        {
+          "hanzi": "坚持",
+          "pinyin": "jiānchí",
+          "meaning": "kiên trì",
+          "example": "我们应该坚持自己的目标。"
+        },
+        {
+          "hanzi": "调整",
+          "pinyin": "tiáozhěng",
+          "meaning": "điều chỉnh",
+          "example": "我们可以调整学习计划。"
+        },
+        {
+          "hanzi": "积累",
+          "pinyin": "jīlěi",
+          "meaning": "tích lũy",
+          "example": "真正的成长来自每天的积累。"
+        }
+      ],
+      "quiz": [
+        {
+          "question": "根据课文，自律的主要作用是什么？",
+          "options": [
+            "让我们每天都做到完美",
+            "帮助我们在困难时坚持目标",
+            "让我们不用安排学习时间",
+            "保证我们不会失败"
+          ],
+          "answer": 1,
+          "explanation": "课文强调，自律帮助我们面对困难时仍然坚持目标。"
+        },
+        {
+          "question": "作者建议怎样学习汉语？",
+          "options": [
+            "只在考试前复习",
+            "每天安排固定时间学习",
+            "只学习新词，不听录音",
+            "遇到压力就停止学习"
+          ],
+          "answer": 1,
+          "explanation": "文中举例每天安排三十分钟，复习、听录音并记录问题。"
+        }
+      ],
+      "createdAt": "2026-12-10T07:37:18.212Z"
+    },
+    {
+      "id": "sample-hsk3-workbook-1",
+      "courseId": "hsk3",
+      "bookType": "workbook",
+      "unitTitle": "BÀI KHÓA SỐ 1 · 自律成长",
+      "sectionTitle": "Phần 2 · Luyện đọc hiểu",
+      "title": "课文理解与词语运用",
+      "subtitle": "Bài tập củng cố bài khóa số 1",
+      "content": "一、阅读课文，判断下列说法是否正确。\n二、选择合适的词语完成句子。\n三、用“坚持、调整、积累”各写一个句子。\n\n请先独立完成题目，再查看解析。",
+      "pinyin": "Měi ge rén dōu xīwàng zìjǐ nénggòu búduàn jìnbù... ",
+      "translation": "Ai cũng mong bản thân không ngừng tiến bộ, nhưng sự tiến bộ không thể đạt được chỉ trong một ngày. Tự giác là một năng lực quan trọng. Đó không phải là yêu cầu chúng ta ngày nào cũng hoàn hảo, mà là giúp ta kiên trì với mục tiêu khi gặp khó khăn.",
+      "audioUrl": "",
+      "imageUrl": "",
+      "vocabulary": [
+        {
+          "hanzi": "判断",
+          "pinyin": "pànduàn",
+          "meaning": "phán đoán; nhận định",
+          "example": "请判断下面的说法是否正确。"
+        },
+        {
+          "hanzi": "合适",
+          "pinyin": "héshì",
+          "meaning": "phù hợp",
+          "example": "选择一个合适的答案。"
+        }
+      ],
+      "quiz": [
+        {
+          "question": "“真正的成长，来自每天一点一点的积累。”这句话强调什么？",
+          "options": [
+            "一夜成功",
+            "长期积累",
+            "停止计划",
+            "只靠运气"
+          ],
+          "answer": 1,
+          "explanation": "“一点一点的积累”强调长期、持续的努力。"
+        }
+      ],
+      "createdAt": "2026-12-10T07:37:18.212Z"
+    }
+  ],
+  "hskkTasks": [
+    {
+      "id": "sample-speaking-4-1",
+      "level": 4,
+      "type": "listen-retell",
+      "title": "听后复述 · 练习 01",
+      "prompt": "请听录音，然后用自己的话复述主要内容。请让管理员上传本题配套音频。",
+      "referenceText": "一个人要想取得进步，首先要有明确的目标。每天坚持学习，及时总结经验，遇到困难时不要轻易放弃。只有长期努力，才能看到明显的变化。",
+      "audioUrl": "",
+      "imageUrl": "",
+      "prepSec": 120,
+      "answerSec": 90,
+      "rubric": "Nắm đúng ý chính, thuật lại đầy đủ, trình tự rõ ràng và dùng lời văn của mình."
+    },
+    {
+      "id": "sample-speaking-4-2",
+      "level": 4,
+      "type": "listen-retell",
+      "title": "听后复述 · 练习 02",
+      "prompt": "请听录音，然后复述主要信息。请让管理员上传本题配套音频。",
+      "referenceText": "很多人喜欢旅行，因为旅行不仅可以让我们放松心情，还能帮助我们了解不同地方的文化和生活方式。",
+      "audioUrl": "",
+      "imageUrl": "",
+      "prepSec": 120,
+      "answerSec": 90,
+      "rubric": "Nắm đủ thông tin quan trọng, diễn đạt tự nhiên."
+    },
+    {
+      "id": "sample-speaking-4-3",
+      "level": 4,
+      "type": "picture",
+      "title": "看图说话 · 练习 01",
+      "prompt": "请根据图片描述场景，并说明你对这个场景的看法。请让管理员上传图片。",
+      "referenceText": "",
+      "audioUrl": "",
+      "imageUrl": "",
+      "prepSec": 90,
+      "answerSec": 90,
+      "rubric": "Miêu tả đủ người/vật/hành động/bối cảnh; trình bày mạch lạc."
+    },
+    {
+      "id": "sample-speaking-4-4",
+      "level": 4,
+      "type": "answer",
+      "title": "回答问题 · 练习 01",
+      "prompt": "你认为学习外语最重要的是什么？请说明理由。",
+      "referenceText": "",
+      "audioUrl": "",
+      "imageUrl": "",
+      "prepSec": 60,
+      "answerSec": 60,
+      "rubric": "Trả lời đúng trọng tâm, nêu lý do và ví dụ."
+    },
+    {
+      "id": "sample-speaking-4-5",
+      "level": 4,
+      "type": "answer",
+      "title": "回答问题 · 练习 02",
+      "prompt": "你喜欢和朋友一起学习，还是一个人学习？为什么？",
+      "referenceText": "",
+      "audioUrl": "",
+      "imageUrl": "",
+      "prepSec": 60,
+      "answerSec": 60,
+      "rubric": "Nêu rõ lựa chọn, lý do và ví dụ phù hợp."
+    },
+    {
+      "id": "sample-speaking-5-1",
+      "level": 5,
+      "type": "listen-retell",
+      "title": "听后复述 · 练习 01",
+      "prompt": "请听录音，然后用自己的话复述主要内容。请让管理员上传本题配套音频。",
+      "referenceText": "在现代社会，信息更新的速度越来越快。我们不仅要学会获取信息，还要判断信息是否可靠。独立思考和持续学习，能够帮助我们更好地适应变化。",
+      "audioUrl": "",
+      "imageUrl": "",
+      "prepSec": 120,
+      "answerSec": 120,
+      "rubric": "Khái quát luận điểm chính, giữ logic, không bỏ sót chi tiết quan trọng."
+    },
+    {
+      "id": "sample-speaking-5-2",
+      "level": 5,
+      "type": "listen-retell",
+      "title": "听后复述 · 练习 02",
+      "prompt": "请听录音，然后复述内容中的主要观点和例子。请让管理员上传音频。",
+      "referenceText": "团队合作需要每个人承担责任，也需要成员之间保持沟通。当意见不一致时，应该先了解对方的想法，再寻找双方都能接受的解决办法。",
+      "audioUrl": "",
+      "imageUrl": "",
+      "prepSec": 120,
+      "answerSec": 120,
+      "rubric": "Trình bày luận điểm và ví dụ rõ ràng, liên kết tự nhiên."
+    },
+    {
+      "id": "sample-speaking-5-3",
+      "level": 5,
+      "type": "picture",
+      "title": "看图说话 · 练习 01",
+      "prompt": "请观察图片，描述画面内容，并谈谈图片反映的社会现象。请让管理员上传图片。",
+      "referenceText": "",
+      "audioUrl": "",
+      "imageUrl": "",
+      "prepSec": 120,
+      "answerSec": 120,
+      "rubric": "Mô tả hình ảnh chính xác và mở rộng nhận xét có căn cứ."
+    },
+    {
+      "id": "sample-speaking-5-4",
+      "level": 5,
+      "type": "answer",
+      "title": "回答问题 · 练习 01",
+      "prompt": "你认为科技的发展给人们的生活带来了哪些变化？请举例说明。",
+      "referenceText": "",
+      "audioUrl": "",
+      "imageUrl": "",
+      "prepSec": 120,
+      "answerSec": 120,
+      "rubric": "Lập luận có cấu trúc, dùng ví dụ cụ thể, từ vựng phong phú."
+    },
+    {
+      "id": "sample-speaking-5-5",
+      "level": 5,
+      "type": "answer",
+      "title": "回答问题 · 练习 02",
+      "prompt": "面对压力时，你通常会采取什么方法？这些方法为什么有效？",
+      "referenceText": "",
+      "audioUrl": "",
+      "imageUrl": "",
+      "prepSec": 120,
+      "answerSec": 120,
+      "rubric": "Quan điểm rõ, giải thích thuyết phục và có trải nghiệm minh họa."
+    },
+    {
+      "id": "sample-speaking-6-1",
+      "level": 6,
+      "type": "listen-retell",
+      "title": "听后复述 · 练习 01",
+      "prompt": "请听录音，概括核心观点、论据及结论。请让管理员上传本题音频。",
+      "referenceText": "在全球化背景下，文化交流日益频繁。不同文化之间既存在差异，也有许多共同之处。只有在尊重差异的基础上展开对话，才能促进相互理解。",
+      "audioUrl": "",
+      "imageUrl": "",
+      "prepSec": 120,
+      "answerSec": 120,
+      "rubric": "Nắm luận điểm/luận cứ/kết luận, tóm lược cô đọng và logic."
+    },
+    {
+      "id": "sample-speaking-6-2",
+      "level": 6,
+      "type": "listen-retell",
+      "title": "听后复述 · 练习 02",
+      "prompt": "请听录音，整理关键信息并复述讲话者的主要观点。请让管理员上传音频。",
+      "referenceText": "人工智能提高了许多行业的效率，但技术进步也带来了隐私保护、就业结构和责任归属等新问题。社会需要在鼓励创新的同时建立合理的规则。",
+      "audioUrl": "",
+      "imageUrl": "",
+      "prepSec": 120,
+      "answerSec": 120,
+      "rubric": "Tóm tắt chính xác, phân biệt luận điểm chính và ví dụ."
+    },
+    {
+      "id": "sample-speaking-6-3",
+      "level": 6,
+      "type": "picture",
+      "title": "看图说话 · 练习 01",
+      "prompt": "请根据图片分析其中反映的问题，提出你的看法和建议。请让管理员上传图片。",
+      "referenceText": "",
+      "audioUrl": "",
+      "imageUrl": "",
+      "prepSec": 120,
+      "answerSec": 120,
+      "rubric": "Phân tích hình ảnh, nêu vấn đề, đánh giá và đề xuất giải pháp."
+    },
+    {
+      "id": "sample-speaking-6-4",
+      "level": 6,
+      "type": "answer",
+      "title": "回答问题 · 练习 01",
+      "prompt": "有人认为，终身学习已经成为现代人的必然选择。你是否同意？请展开论述。",
+      "referenceText": "",
+      "audioUrl": "",
+      "imageUrl": "",
+      "prepSec": 120,
+      "answerSec": 120,
+      "rubric": "Lập luận sâu, phản biện hợp lý, ví dụ thuyết phục."
+    },
+    {
+      "id": "sample-speaking-6-5",
+      "level": 6,
+      "type": "answer",
+      "title": "回答问题 · 练习 02",
+      "prompt": "在经济发展与环境保护之间，应该如何寻找平衡？请结合实际情况谈一谈。",
+      "referenceText": "",
+      "audioUrl": "",
+      "imageUrl": "",
+      "prepSec": 120,
+      "answerSec": 120,
+      "rubric": "Phân tích đa chiều, kết luận rõ ràng, dùng ngôn ngữ chính xác."
+    }
+  ],
+  "progress": {
+    "student-1": {
+      "sample-hsk3-lesson-1": {
+        "status": "in-progress",
+        "score": 0,
+        "bestScore": 0,
+        "updatedAt": "2026-12-10T08:08:13.884Z"
+      },
+      "sample-hsk3-workbook-1": {
+        "status": "completed",
+        "score": 100,
+        "bestScore": 100,
+        "updatedAt": "2026-12-10T08:11:09.104Z"
+      }
+    }
+  },
+  "speakingResults": []
+}

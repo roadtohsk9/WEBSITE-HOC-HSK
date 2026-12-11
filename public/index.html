@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#245fcf">
+<title>ROAD TO HSK 9 · Không gian học tiếng Trung</title><link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+<div id="loginScreen" class="login-screen">
+  <div class="login-layout">
+    <section class="login-art">
+      <div><div class="brand" style="color:white"><div class="brand-mark" style="background:#ffffff24;box-shadow:none"><i data-ico="logo"></i></div><div>ROAD TO HSK 9<small style="color:#c4e0ff">YOUR CHINESE LEARNING JOURNEY</small></div></div>
+        <h1>Mỗi ngày<br>một bước.</h1></div>
+      <div class="login-illustration"><i data-ico="scene"></i></div>
+      <div style="font-size:10px;color:#c4e0ff;letter-spacing:2px">LEARN · PRACTICE · ACHIEVE</div>
+    </section>
+    <section class="login-form"><div class="eyebrow">WELCOME BACK</div><h2>Đăng nhập học tập</h2><p>Dùng tài khoản được cấp.</p>
+      <form id="loginForm"><div class="field"><label for="username">Tên đăng nhập</label><input class="form-control" id="username" autocomplete="username" required placeholder="Nhập username"></div>
+      <div class="field"><label for="password">Mật khẩu</label><input class="form-control" id="password" type="password" autocomplete="current-password" required placeholder="Nhập mật khẩu"></div>
+      <div id="loginError" class="muted" style="font-size:11px;min-height:17px"></div><button class="btn btn-primary" id="loginBtn">Đăng nhập <i data-ico="arrow"></i></button></form>
+      <div class="login-note"><strong>Tài khoản demo:</strong><br>Học viên: <b>hskstudent</b> / <b>LearnHSK!2026</b><br>Quản trị: <b>admin</b> / <b>RoadAdmin!2026</b></div>
+    </section>
+  </div>
+  <div class="login-footer">© ROAD TO HSK 9 · Study with purpose</div>
+</div>
+<div id="appShell" class="app-shell hidden">
+  <header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="icon-btn mobile-menu" id="menuToggle"><i data-ico="menu"></i></button><a class="brand" href="/"><div class="brand-mark"><i data-ico="logo"></i></div><div>ROAD TO HSK 9<small>LEARNING SPACE</small></div></a></div>
+    <div class="top-actions"><a href="/hskk.html" class="btn btn-light btn-sm"><i data-ico="mic"></i>Luyện nói</a><div class="user-chip"><div class="avatar" id="userAvatar">H</div><span id="userName">Học viên</span></div><button class="icon-btn" id="logoutBtn" title="Đăng xuất"><i data-ico="logout"></i></button></div></header>
+  <div class="page-grid"><aside class="sidebar" id="sidebar"><div class="side-label">KHÔNG GIAN HỌC TẬP</div><button class="side-link active" data-home><span class="side-ico"><i data-ico="home"></i></span>Tổng quan</button><a class="side-link" href="/hskk.html"><span class="side-ico"><i data-ico="mic"></i></span>Luyện nói HSKK</a><div id="adminLink"></div>
+    <div class="side-label">LỘ TRÌNH HSK</div><div id="courseNav"></div>
+    <div class="sidebar-bottom"><strong>Mục tiêu HSK 9</strong><span>Nghe · Học · Nói mỗi ngày.</span></div>
+  </aside>
+  <main class="main"><section class="welcome"><div><div class="eyebrow">LEARNING OVERVIEW</div><h1>Chào mừng trở lại!</h1><p>Hôm nay học gì nào?</p></div><div class="date-label" id="todayLabel"></div></section>
+    <section class="hero"><div class="hero-inner"><div class="hero-kicker">YOUR NEXT MILESTONE</div><h2>Học đều, tiến xa.</h2><p>Tiếp tục bài đang học.</p><button class="btn" id="continueBtn">Tiếp tục học <i data-ico="arrow"></i></button></div><div class="hero-orbit"><i data-ico="orbit"></i></div></section>
+    <section class="stats-grid"><div class="stat-card"><div class="stat-icon"><i data-ico="book"></i></div><div><strong id="statLessons">0</strong><span>Bài học</span></div></div><div class="stat-card"><div class="stat-icon s2"><i data-ico="check"></i></div><div><strong id="statDone">0</strong><span>Hoàn thành</span></div></div><div class="stat-card"><div class="stat-icon s3"><i data-ico="target"></i></div><div><strong id="statAverage">—</strong><span>Điểm TB</span></div></div><div class="stat-card"><div class="stat-icon s4"><i data-ico="flame"></i></div><div><strong id="statStreak">Bắt đầu</strong><span>Nhịp học</span></div></div></section>
+    <div class="section-heading"><div><h2>Cấp độ</h2></div></div><section class="course-grid" id="courseCards"></section>
+    <section class="two-col" style="margin-top:19px"><div class="panel"><div class="panel-title"><h3>Tiếp tục học</h3><span id="lessonCountLabel"></span></div><div id="recentLessons"></div></div><div class="panel"><div class="panel-title"><h3>Góc học</h3><span>ROAD TO HSK 9</span></div><div class="activity-row"><div class="activity-bullet"><i data-ico="headphones"></i></div><div><strong>Nghe chủ động</strong><small>Chỉnh tốc độ tùy ý.</small></div></div><div class="activity-row"><div class="activity-bullet"><i data-ico="bulb"></i></div><div><strong>Từ vựng</strong><small>Tra ngay bên bài đọc.</small></div></div><div class="activity-row"><div class="activity-bullet"><i data-ico="mic"></i></div><div><strong>Luyện nói</strong><small>Ghi âm, AI chấm điểm.</small></div></div><a href="/hskk.html" class="btn btn-light" style="width:100%;margin-top:12px">Vào phòng nói <i data-ico="arrow"></i></a></div></section>
+  </main></div>
+</div>
+<script src="/assets/icons.js"></script><script src="/assets/fx.js"></script><script src="/assets/shared.js"></script><script src="/assets/index.js"></script>
+</body></html>
