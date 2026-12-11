@@ -8,7 +8,85 @@
 <section id="tab-accounts" class="admin-content hidden"><div class="admin-section"><h3>Cấp tài khoản học viên</h3><form id="accountForm"><div class="form-grid"><div class="field"><label>Username</label><input class="form-control" name="username" required minlength="3" maxlength="32" placeholder="vd: nguyenvana"></div><div class="field"><label>Password</label><input class="form-control" name="password" type="password" required minlength="8" placeholder="Tối thiểu 8 ký tự"></div></div><div class="field" style="margin-top:13px"><label>Cấp tài khoản</label><div class="acc-pick"><label><input type="checkbox" name="access" value="hsk3" checked><span>HSK 3</span></label><label><input type="checkbox" name="access" value="hsk4"><span>HSK 4</span></label><label><input type="checkbox" name="access" value="hsk5"><span>HSK 5</span></label><label><input type="checkbox" name="access" value="hsk6"><span>HSK 6</span></label></div></div><div class="form-actions"><button class="btn btn-primary"><i data-ico="plus"></i>Tạo</button></div></form></div><div class="admin-section"><div class="panel-title"><h3>Danh sách tài khoản</h3><button class="btn btn-outline btn-sm" id="refreshUsers"><i data-ico="refresh"></i>Làm mới</button></div><div class="table-wrap"><table class="data-table"><thead><tr><th>USERNAME</th><th>VAI TRÒ</th><th>NGÀY TẠO</th><th>QUYỀN TRUY CẬP</th><th>THAO TÁC</th></tr></thead><tbody id="usersTable"></tbody></table></div></div></section>
 <section id="tab-content" class="admin-content hidden"><div class="admin-section"><div class="panel-title"><div><h3 id="lessonFormTitle">Soạn bài</h3></div><span class="pill">EDITOR</span></div>
 <form id="lessonForm"><input type="hidden" name="id" id="lessonId"><div class="form-grid"><div class="field"><label>Cấp độ</label><select class="form-control" name="courseId" id="courseId"><option value="hsk3">HSK 3</option><option value="hsk4">HSK 4</option><option value="hsk5">HSK 5</option><option value="hsk6">HSK 6</option></select></div><div class="field"><label>Loại sách</label><select class="form-control" name="bookType" id="bookType"><option value="textbook">Giáo trình / Bài khóa</option><option value="workbook">Sách bài tập</option></select></div><div class="field"><label>Mục lớn · Unit title</label><input class="form-control" name="unitTitle" required placeholder="BÀI KHÓA SỐ 1 · Chủ đề"></div><div class="field"><label>Mục nhỏ · Section title</label><input class="form-control" name="sectionTitle" placeholder="Phần 1 · Bài khóa chính"></div><div class="field"><label>Tên bài học</label><input class="form-control" name="title" required placeholder="Tiêu đề bài học"></div><div class="field"><label>Phụ đề (không bắt buộc)</label><input class="form-control" name="subtitle" placeholder="Bản dịch / mô tả ngắn"></div></div>
-<div class="field" style="margin-top:13px"><label>Nội dung tiếng Trung / đề bài</label><textarea class="form-control" name="content" rows="7" placeholder="Dán bài khóa, hướng dẫn, đoạn đọc hoặc đề bài tại đây..."></textarea></div><div class="form-grid"><div class="field"><label>Pinyin / ghi chú đọc</label><textarea class="form-control" name="pinyin" rows="3" placeholder="Pinyin hoặc ghi chú phát âm"></textarea></div><div class="field"><label>Dịch nghĩa / giải thích</label><textarea class="form-control" name="translation" rows="3" placeholder="Bản dịch hoặc giải thích"></textarea></div></div>
+<div class="field" style="margin-top:13px"><div class="field" style="margin-top:13px">
+  <label>Nội dung tiếng Trung / đề bài</label>
+
+  <div class="rich-editor-shell">
+
+    <div class="rich-toolbar" role="toolbar">
+
+      <button type="button" class="rich-tool"
+        data-format="bold" title="In đậm">
+        <strong>B</strong>
+      </button>
+
+      <button type="button" class="rich-tool"
+        data-format="italic" title="In nghiêng">
+        <em>I</em>
+      </button>
+
+      <span class="rich-tool-separator"></span>
+
+      <button type="button" class="rich-tool"
+        data-format="justifyLeft" title="Căn trái">
+        ☰ ←
+      </button>
+
+      <button type="button" class="rich-tool"
+        data-format="justifyCenter" title="Căn giữa">
+        ☰
+      </button>
+
+      <button type="button" class="rich-tool"
+        data-format="justifyRight" title="Căn phải">
+        ☰ →
+      </button>
+
+      <span class="rich-tool-hint">
+        Bôi đen chữ rồi chọn định dạng
+      </span>
+
+    </div>
+
+    <div id="lessonContentEditor"
+      class="rich-editor"
+      contenteditable="true"
+      role="textbox"
+      aria-multiline="true"
+      data-placeholder="Nhập nội dung bài khóa tại đây...">
+    </div>
+
+  </div>
+
+  <textarea class="hidden"
+    name="content"
+    id="lessonContentValue">
+  </textarea>
+</div>
+
+<!-- CÂU HỎI ĐẦU BÀI -->
+
+<div class="admin-section intro-question-admin"
+  style="margin-top:20px;padding:17px;background:#f8fbff">
+
+  <div class="panel-title">
+    <div>
+      <h3 style="margin:0">Câu hỏi đầu bài</h3>
+      <p class="sub">
+        Những câu hỏi giúp học viên suy nghĩ trước khi đọc.
+      </p>
+    </div>
+
+    <button type="button"
+      class="btn btn-light btn-sm"
+      id="addIntroQuestion">
+      + Thêm câu hỏi
+    </button>
+  </div>
+
+  <div id="introQuestionEditor"></div>
+
+</div><textarea class="form-control" name="content" rows="7" placeholder="Dán bài khóa, hướng dẫn, đoạn đọc hoặc đề bài tại đây..."></textarea></div><div class="form-grid"><div class="field"><label>Pinyin / ghi chú đọc</label><textarea class="form-control" name="pinyin" rows="3" placeholder="Pinyin hoặc ghi chú phát âm"></textarea></div><div class="field"><label>Dịch nghĩa / giải thích</label><textarea class="form-control" name="translation" rows="3" placeholder="Bản dịch hoặc giải thích"></textarea></div></div>
 <div class="form-grid" style="margin-top:13px"><div class="field"><label>Audio URL</label><input class="form-control" name="audioUrl" id="lessonAudioUrl" placeholder="https://... hoặc tải tệp bên dưới"><input type="file" id="lessonAudioFile" accept="audio/*" class="mini-input"><small>Tối đa 25 MB</small></div><div class="field"><label>Ảnh minh họa URL</label><input class="form-control" name="imageUrl" id="lessonImageUrl" placeholder="https://... hoặc tải ảnh bên dưới"><input type="file" id="lessonImageFile" accept="image/*" class="mini-input"></div></div>
 <div style="margin-top:23px;display:flex;justify-content:space-between;align-items:center"><div><h3 style="margin:0">Bảng từ vựng</h3></div><button type="button" class="btn btn-light btn-sm" id="addVocab"><i data-ico="plus"></i>Thêm từ</button></div><div id="vocabEditor"></div>
 <div style="margin-top:23px;display:flex;justify-content:space-between;align-items:center"><div><h3 style="margin:0">Câu hỏi trắc nghiệm</h3></div><button type="button" class="btn btn-light btn-sm" id="addQuiz"><i data-ico="plus"></i>Thêm câu</button></div><div id="quizEditor"></div>

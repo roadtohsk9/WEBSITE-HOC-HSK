@@ -168,7 +168,1043 @@ html.learn-page{height:100dvh;overflow:hidden}html.learn-page body.learn-page{he
 .learn-page.expand-mode .topbar,.learn-page.expand-mode .learn-main,.learn-page.expand-mode .split-pane,.learn-page.expand-mode .audio-bar{transition-duration:.35s;transition-timing-function:cubic-bezier(.22,.9,.28,1)}
 
 @media(max-width:800px){
-html.learn-page{height:auto;overflow-y:auto}html.learn-page body.learn-page{height:auto}
-.learn-page.expand-mode{overflow-y:auto}.learn-page.expand-mode .app-shell{height:auto;min-height:100dvh}.learn-page.expand-mode .learn-main{height:auto;min-height:100dvh;overflow-y:auto;display:flex}.learn-page.expand-mode .learn-top{position:sticky;top:0;z-index:45;background:rgba(255,255,255,.92);border-radius:12px}.learn-page.expand-mode #splitWorkspace{flex:none;display:flex;flex-direction:column;gap:10px;overflow:visible}.learn-page.expand-mode .split-pane{height:55dvh;min-height:55dvh}.learn-page.expand-mode .splitter{display:none}.learn-page.expand-mode .audio-bar{width:94vw}.learn-page.expand-mode .learn-footer{top:14px;right:10px;bottom:auto}.learn-page.expand-mode .learn-footer .footer-actions{gap:5px}.learn-page.expand-mode .learn-footer .btn{width:36px;height:36px}.learn-page.expand-mode .learn-actions{padding-right:82px}.learn-page.expand-mode .lesson-copy{font-size:clamp(20px,5vw,26px)}
+html.learn-page{height:auto;overflow-y:auto}html.learn-page body.learn-page{height:auto}/* ==================================
+   ROAD TO HSK 9 - RICH TEXT EDITOR
+================================== */
+
+.rich-editor-shell {
+  border: 1px solid #dfe7f1;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+  transition: .2s;
 }
-@media(prefers-reduced-motion:reduce){.learn-page.expand-mode *,.learn-page.expand-mode *:before,.learn-page.expand-mode *:after{transition:none!important;animation:none!important}}
+
+.rich-editor-shell:focus-within {
+  border-color: #70a2ef;
+  box-shadow: 0 0 0 3px #e8f1ff;
+}
+
+.rich-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 8px;
+  background: #f6f9fe;
+  border-bottom: 1px solid #e8eef6;
+}
+
+.rich-tool {
+  min-width: 34px;
+  height: 32px;
+  padding: 0 9px;
+  border: 1px solid #e1e9f4;
+  border-radius: 8px;
+  background: #fff;
+  color: #315987;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rich-tool:hover {
+  background: #eaf2ff;
+  border-color: #b8d1f5;
+  color: #1f5bc4;
+}
+
+.rich-tool-separator {
+  height: 22px;
+  width: 1px;
+  background: #dce5f1;
+  margin: 0 3px;
+}
+
+.rich-tool-hint {
+  font-size: 10px;
+  color: #91a0b4;
+  margin-left: auto;
+}
+
+.rich-editor {
+  min-height: 245px;
+  max-height: 560px;
+  overflow: auto;
+  padding: 16px 17px;
+  outline: none;
+  color: #334d70;
+  font-family: 'Manrope', sans-serif;
+  font-size: 15px;
+  line-height: 1.9;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.rich-editor:empty:before {
+  content: attr(data-placeholder);
+  color: #aab6c7;
+  pointer-events: none;
+}
+
+.rich-editor p,
+.rich-editor div {
+  margin: 0 0 .8em;
+}
+
+.rich-editor p:last-child,
+.rich-editor div:last-child {
+  margin-bottom: 0;
+}
+
+.rich-editor ul,
+.rich-editor ol {
+  padding-left: 24px;
+}
+
+
+/* ==================================
+   CÂU HỎI ĐẦU BÀI
+================================== */
+
+.intro-question-admin .sub {
+  font-size: 11px;
+  color: #91a0b4;
+}
+
+.intro-question-row {
+  background: #fff;
+  margin: 9px 0;
+}
+
+.intro-question-row textarea {
+  font-size: 12px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.intro-questions {
+  margin: 17px 0 20px;
+  padding: 15px 17px;
+  border: 1px solid #dce9fb;
+  border-radius: 13px;
+  background: linear-gradient(
+    125deg,
+    #f3f8ff,
+    #fbfdff
+  );
+}
+
+.intro-question-heading span {
+  display: inline-block;
+  color: #4b83d5;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  margin-bottom: 5px;
+}
+
+.intro-question-heading h3 {
+  margin: 0 0 9px;
+  color: #244c80;
+  font-size: 14px;
+}
+
+.intro-questions ol {
+  margin: 0;
+  padding-left: 22px;
+  color: #456080;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.intro-questions li {
+  padding: 2px 0 2px 3px;
+}
+
+
+/* ==================================
+   NỘI DUNG BÀI KHÓA - LEARN
+================================== */
+
+.lesson-copy {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 2.05;
+  font-size: 15px;
+}
+
+.lesson-copy p,
+.lesson-copy div {
+  margin: 0 0 1.05em;
+}
+
+.lesson-copy p:last-child,
+.lesson-copy div:last-child {
+  margin-bottom: 0;
+}
+
+.lesson-copy ul,
+.lesson-copy ol {
+  padding-left: 26px;
+  margin: 0 0 1em;
+}
+
+.lesson-copy blockquote {
+  margin: 14px 0;
+  padding: 10px 14px;
+  border-left: 3px solid #78a6e9;
+  background: #f5f8ff;
+  color: #526b8d;
+  border-radius: 0 9px 9px 0;
+}
+
+.lesson-copy h3,
+.lesson-copy h4 {
+  margin: 1.1em 0 .45em;
+  color: #244c80;
+}
+
+@media(max-width:800px) {
+  .rich-editor {
+    min-height: 200px;
+  }
+
+  .rich-tool-hint {
+    width: 100%;
+    margin: 2px 0 0;
+  }
+}
+.learn-page.expand-mode{overflow-y:auto}.learn-page.expand-mode .app-shell{height:auto;mi/* ==================================
+   ROAD TO HSK 9 - RICH TEXT EDITOR
+================================== */
+
+.rich-editor-shell {
+  border: 1px solid #dfe7f1;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+  transition: .2s;
+}
+
+.rich-editor-shell:focus-within {
+  border-color: #70a2ef;
+  box-shadow: 0 0 0 3px #e8f1ff;
+}
+
+.rich-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 8px;
+  background: #f6f9fe;
+  border-bottom: 1px solid #e8eef6;
+}
+
+.rich-tool {
+  min-width: 34px;
+  height: 32px;
+  padding: 0 9px;
+  border: 1px solid #e1e9f4;
+  border-radius: 8px;
+  background: #fff;
+  color: #315987;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rich-tool:hover {
+  background: #eaf2ff;
+  border-color: #b8d1f5;
+  color: #1f5bc4;
+}
+
+.rich-tool-separator {
+  height: 22px;
+  width: 1px;
+  background: #dce5f1;
+  margin: 0 3px;
+}
+
+.rich-tool-hint {
+  font-size: 10px;
+  color: #91a0b4;
+  margin-left: auto;
+}
+
+.rich-editor {
+  min-height: 245px;
+  max-height: 560px;
+  overflow: auto;
+  padding: 16px 17px;
+  outline: none;
+  color: #334d70;
+  font-family: 'Manrope', sans-serif;
+  font-size: 15px;
+  line-height: 1.9;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.rich-editor:empty:before {
+  content: attr(data-placeholder);
+  color: #aab6c7;
+  pointer-events: none;
+}
+
+.rich-editor p,
+.rich-editor div {
+  margin: 0 0 .8em;
+}
+
+.rich-editor p:last-child,
+.rich-editor div:last-child {
+  margin-bottom: 0;
+}
+
+.rich-editor ul,
+.rich-editor ol {
+  padding-left: 24px;
+}
+
+
+/* ==================================
+   CÂU HỎI ĐẦU BÀI
+================================== */
+
+.intro-question-admin .sub {
+  font-size: 11px;
+  color: #91a0b4;
+}
+
+.intro-question-row {
+  background: #fff;
+  margin: 9px 0;
+}
+
+.intro-question-row textarea {
+  font-size: 12px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.intro-questions {
+  margin: 17px 0 20px;
+  padding: 15px 17px;
+  border: 1px solid #dce9fb;
+  border-radius: 13px;
+  background: linear-gradient(
+    125deg,
+    #f3f8ff,
+    #fbfdff
+  );
+}
+
+.intro-question-heading span {
+  display: inline-block;
+  color: #4b83d5;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  margin-bottom: 5px;
+}
+
+.intro-question-heading h3 {
+  margin: 0 0 9px;
+  color: #244c80;
+  font-size: 14px;
+}
+
+.intro-questions ol {
+  margin: 0;
+  padding-left: 22px;
+  color: #456080;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.intro-questions li {
+  padding: 2px 0 2px 3px;
+}
+
+
+/* ==================================
+   NỘI DUNG BÀI KHÓA - LEARN
+================================== */
+
+.lesson-copy {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 2.05;
+  font-size: 15px;
+}
+
+.lesson-copy p,
+.lesson-copy div {
+  margin: 0 0 1.05em;
+}
+
+.lesson-copy p:last-child,
+.lesson-copy div:last-child {
+  margin-bottom: 0;
+}
+
+.lesson-copy ul,
+.lesson-copy ol {
+  padding-left: 26px;
+  margin: 0 0 1em;
+}
+
+.lesson-copy blockquote {
+  margin: 14px 0;
+  padding: 10px 14px;
+  border-left: 3px solid #78a6e9;
+  background: #f5f8ff;
+  color: #526b8d;
+  border-radius: 0 9px 9px 0;
+}
+
+.lesson-copy h3,
+.lesson-copy h4 {
+  margin: 1.1em 0 .45em;
+  color: #244c80;
+}
+
+@media(max-width:800px) {
+  .rich-editor {
+    min-height: 200px;
+  }
+
+  .rich-tool-hint {
+    width: 100%;
+    margin: 2px 0 0;
+  }
+}n-height:100dvh}.learn-page.expand-mode .learn-main{height:auto;min-height:100dvh;overflow-y:auto;display:flex}.learn-page.expand-mode .learn-top{position:sticky;top:0;z-index:45;background:rgba(255,255,255,.92);border-radius:12px}.learn-page.expand-mode #splitWorkspace{flex:none;display:flex;flex-direction:column;gap:10px;overflow:visible}.learn-page.expand-mode .split-pane{height:55dvh;min-height:55dvh}.learn-page.expand-mode .splitter{display:none}.learn-page.expand-mode .audio-bar{width:94vw}.learn-page.expand-mode .learn-footer{top:14px;right:10px;bottom:auto}.learn-page.expand-mode .learn-footer .footer-actions{gap:5px}.learn-page.expand-mode .learn-footer .btn{width:36px;height:36px}.learn-page.expand-mode .learn-actions{padding-right:82px}.learn-page.expand-mode .lesson-copy{font-size:clamp(20px,5vw,26px)}
+}/* ==================================
+   ROAD TO HSK 9 - RICH TEXT EDITOR
+================================== */
+
+.rich-editor-shell {
+  border: 1px solid #dfe7f1;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+  transition: .2s;
+}
+
+.rich-editor-shell:focus-within {
+  border-color: #70a2ef;
+  box-shadow: 0 0 0 3px #e8f1ff;
+}
+
+.rich-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 8px;
+  background: #f6f9fe;
+  border-bottom: 1px solid #e8eef6;
+}
+
+.rich-tool {
+  min-width: 34px;
+  height: 32px;
+  padding: 0 9px;
+  border: 1px solid #e1e9f4;
+  border-radius: 8px;
+  background: #fff;
+  color: #315987;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rich-tool:hover {
+  background: #eaf2ff;
+  border-color: #b8d1f5;
+  color: #1f5bc4;
+}
+
+.rich-tool-separator {
+  height: 22px;
+  width: 1px;
+  background: #dce5f1;
+  margin: 0 3px;
+}
+
+.rich-tool-hint {
+  font-size: 10px;
+  color: #91a0b4;
+  margin-left: auto;
+}
+
+.rich-editor {
+  min-height: 245px;
+  max-height: 560px;
+  overflow: auto;
+  padding: 16px 17px;
+  outline: none;
+  color: #334d70;
+  font-family: 'Manrope', sans-serif;
+  font-size: 15px;
+  line-height: 1.9;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.rich-editor:empty:before {
+  content: attr(data-placeholder);
+  color: #aab6c7;
+  pointer-events: none;
+}
+
+.rich-editor p,
+.rich-editor div {
+  margin: 0 0 .8em;
+}
+
+.rich-editor p:last-child,
+.rich-editor div:last-child {
+  margin-bottom: 0;
+}
+
+.rich-editor ul,
+.rich-editor ol {
+  padding-left: 24px;
+}
+
+
+/* ==================================
+   CÂU HỎI ĐẦU BÀI
+================================== */
+
+.intro-question-admin .sub {
+  font-size: 11px;
+  color: #91a0b4;
+}
+
+.intro-question-row {
+  background: #fff;
+  margin: 9px 0;
+}
+
+.intro-question-row textarea {
+  font-size: 12px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.intro-questions {
+  margin: 17px 0 20px;
+  padding: 15px 17px;
+  border: 1px solid #dce9fb;
+  border-radius: 13px;
+  background: linear-gradient(
+    125deg,
+    #f3f8ff,
+    #fbfdff
+  );
+}
+
+.intro-question-heading span {
+  display: inline-block;
+  color: #4b83d5;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  margin-bottom: 5px;
+}
+
+.intro-question-heading h3 {
+  margin: 0 0 9px;
+  color: #244c80;
+  font-size: 14px;
+}
+
+.intro-questions ol {
+  margin: 0;
+  padding-left: 22px;
+  color: #456080;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.intro-questions li {
+  padding: 2px 0 2px 3px;
+}
+
+
+/* ==================================
+   NỘI DUNG BÀI KHÓA - LEARN
+================================== */
+
+.lesson-copy {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 2.05;
+  font-size: 15px;
+}
+
+.lesson-copy p,
+.lesson-copy div {
+  margin: 0 0 1.05em;
+}
+
+.lesson-copy p:last-child,
+.lesson-copy div:last-child {
+  margin-bottom: 0;
+}
+
+.lesson-copy ul,
+.lesson-copy ol {
+  padding-left: 26px;
+  margin: 0 0 1em;
+}
+
+.lesson-copy blockquote {
+  margin: 14px 0;
+  padding: 10px 14px;
+  border-left: 3px solid #78a6e9;
+  background: #f5f8ff;
+  color: #526b8d;
+  border-radius: 0 9px 9px 0;
+}
+
+.lesson-copy h3,
+.lesson-copy h4 {
+  margin: 1.1em 0 .45em;
+  color: #244c80;
+}
+
+@media(max-width:800px) {
+  .rich-editor {
+    min-height: 200px;
+  }
+
+  .rich-tool-hint {
+    width: 100%;
+    margin: 2px 0 0;
+  }
+}
+@media(prefers-reduced-motion:reduce){.learn-page.expand-mode *,.learn-page.expand-mode */* ==================================
+   ROAD TO HSK 9 - RICH TEXT EDITOR
+================================== */
+
+.rich-editor-shell {
+  border: 1px solid #dfe7f1;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+  transition: .2s;
+}
+
+.rich-editor-shell:focus-within {
+  border-color: #70a2ef;
+  box-shadow: 0 0 0 3px #e8f1ff;
+}
+
+.rich-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 8px;
+  background: #f6f9fe;
+  border-bottom: 1px solid #e8eef6;
+}
+
+.rich-tool {
+  min-width: 34px;
+  height: 32px;
+  padding: 0 9px;
+  border: 1px solid #e1e9f4;
+  border-radius: 8px;
+  background: #fff;
+  color: #315987;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rich-tool:hover {
+  background: #eaf2ff;
+  border-color: #b8d1f5;
+  color: #1f5bc4;
+}
+
+.rich-tool-separator {
+  height: 22px;
+  width: 1px;
+  background: #dce5f1;
+  margin: 0 3px;
+}
+
+.rich-tool-hint {
+  font-size: 10px;
+  color: #91a0b4;
+  margin-left: auto;
+}
+
+.rich-editor {
+  min-height: 245px;
+  max-height: 560px;
+  overflow: auto;
+  padding: 16px 17px;
+  outline: none;
+  color: #334d70;
+  font-family: 'Manrope', sans-serif;
+  font-size: 15px;
+  line-height: 1.9;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.rich-editor:empty:before {
+  content: attr(data-placeholder);
+  color: #aab6c7;
+  pointer-events: none;
+}
+
+.rich-editor p,
+.rich-editor div {
+  margin: 0 0 .8em;
+}
+
+.rich-editor p:last-child,
+.rich-editor div:last-child {
+  margin-bottom: 0;
+}
+
+.rich-editor ul,
+.rich-editor ol {
+  padding-left: 24px;
+}
+
+
+/* ==================================
+   CÂU HỎI ĐẦU BÀI
+================================== */
+
+.intro-question-admin .sub {
+  font-size: 11px;
+  color: #91a0b4;
+}
+
+.intro-question-row {
+  background: #fff;
+  margin: 9px 0;
+}
+
+.intro-question-row textarea {
+  font-size: 12px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.intro-questions {
+  margin: 17px 0 20px;
+  padding: 15px 17px;
+  border: 1px solid #dce9fb;
+  border-radius: 13px;
+  background: linear-gradient(
+    125deg,
+    #f3f8ff,
+    #fbfdff
+  );
+}
+
+.intro-question-heading span {
+  display: inline-block;
+  color: #4b83d5;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  margin-bottom: 5px;
+}
+
+.intro-question-heading h3 {
+  margin: 0 0 9px;
+  color: #244c80;
+  font-size: 14px;
+}
+
+.intro-questions ol {
+  margin: 0;
+  padding-left: 22px;
+  color: #456080;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.intro-questions li {
+  padding: 2px 0 2px 3px;
+}
+
+
+/* ==================================
+   NỘI DUNG BÀI KHÓA - LEARN
+================================== */
+
+.lesson-copy {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 2.05;
+  font-size: 15px;
+}
+
+.lesson-copy p,
+.lesson-copy div {
+  margin: 0 0 1.05em;
+}
+
+.lesson-copy p:last-child,
+.lesson-copy div:last-child {
+  margin-bottom: 0;
+}
+
+.lesson-copy ul,
+.lesson-copy ol {
+  padding-left: 26px;
+  margin: 0 0 1em;
+}
+
+.lesson-copy blockquote {
+  margin: 14px 0;
+  padding: 10px 14px;
+  border-left: 3px solid #78a6e9;
+  background: #f5f8ff;
+  color: #526b8d;
+  border-radius: 0 9px 9px 0;
+}
+
+.lesson-copy h3,
+.lesson-copy h4 {
+  margin: 1.1em 0 .45em;
+  color: #244c80;
+}
+
+@media(max-width:800px) {
+  .rich-editor {
+    min-height: 200px;
+  }
+
+  .rich-tool-hint {
+    width: 100%;
+    margin: 2px 0 0;
+  }
+}:before,.learn-page.expand-mode *:after{transition:none!important;animation:none!important}}
+/* ==================================
+   ROAD TO HSK 9 - RICH TEXT EDITOR
+================================== */
+
+.rich-editor-shell {
+  border: 1px solid #dfe7f1;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+  transition: .2s;
+}
+
+.rich-editor-shell:focus-within {
+  border-color: #70a2ef;
+  box-shadow: 0 0 0 3px #e8f1ff;
+}
+
+.rich-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 8px;
+  background: #f6f9fe;
+  border-bottom: 1px solid #e8eef6;
+}
+
+.rich-tool {
+  min-width: 34px;
+  height: 32px;
+  padding: 0 9px;
+  border: 1px solid #e1e9f4;
+  border-radius: 8px;
+  background: #fff;
+  color: #315987;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rich-tool:hover {
+  background: #eaf2ff;
+  border-color: #b8d1f5;
+  color: #1f5bc4;
+}
+
+.rich-tool-separator {
+  height: 22px;
+  width: 1px;
+  background: #dce5f1;
+  margin: 0 3px;
+}
+
+.rich-tool-hint {
+  font-size: 10px;
+  color: #91a0b4;
+  margin-left: auto;
+}
+
+.rich-editor {
+  min-height: 245px;
+  max-height: 560px;
+  overflow: auto;
+  padding: 16px 17px;
+  outline: none;
+  color: #334d70;
+  font-family: 'Manrope', sans-serif;
+  font-size: 15px;
+  line-height: 1.9;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.rich-editor:empty:before {
+  content: attr(data-placeholder);
+  color: #aab6c7;
+  pointer-events: none;
+}
+
+.rich-editor p,
+.rich-editor div {
+  margin: 0 0 .8em;
+}
+
+.rich-editor p:last-child,
+.rich-editor div:last-child {
+  margin-bottom: 0;
+}
+
+.rich-editor ul,
+.rich-editor ol {
+  padding-left: 24px;
+}
+
+
+/* ==================================
+   CÂU HỎI ĐẦU BÀI
+================================== */
+
+.intro-question-admin .sub {
+  font-size: 11px;
+  color: #91a0b4;
+}
+
+.intro-question-row {
+  background: #fff;
+  margin: 9px 0;
+}
+
+.intro-question-row textarea {
+  font-size: 12px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.intro-questions {
+  margin: 17px 0 20px;
+  padding: 15px 17px;
+  border: 1px solid #dce9fb;
+  border-radius: 13px;
+  background: linear-gradient(
+    125deg,
+    #f3f8ff,
+    #fbfdff
+  );
+}
+
+.intro-question-heading span {
+  display: inline-block;
+  color: #4b83d5;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  margin-bottom: 5px;
+}
+
+.intro-question-heading h3 {
+  margin: 0 0 9px;
+  color: #244c80;
+  font-size: 14px;
+}
+
+.intro-questions ol {
+  margin: 0;
+  padding-left: 22px;
+  color: #456080;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.intro-questions li {
+  padding: 2px 0 2px 3px;
+}
+
+
+/* ==================================
+   NỘI DUNG BÀI KHÓA - LEARN
+================================== */
+
+.lesson-copy {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 2.05;
+  font-size: 15px;
+}
+
+.lesson-copy p,
+.lesson-copy div {
+  margin: 0 0 1.05em;
+}
+
+.lesson-copy p:last-child,
+.lesson-copy div:last-child {
+  margin-bottom: 0;
+}
+
+.lesson-copy ul,
+.lesson-copy ol {
+  padding-left: 26px;
+  margin: 0 0 1em;
+}
+
+.lesson-copy blockquote {
+  margin: 14px 0;
+  padding: 10px 14px;
+  border-left: 3px solid #78a6e9;
+  background: #f5f8ff;
+  color: #526b8d;
+  border-radius: 0 9px 9px 0;
+}
+
+.lesson-copy h3,
+.lesson-copy h4 {
+  margin: 1.1em 0 .45em;
+  color: #244c80;
+}
+
+@media(max-width:800px) {
+  .rich-editor {
+    min-height: 200px;
+  }
+
+  .rich-tool-hint {
+    width: 100%;
+    margin: 2px 0 0;
+  }
+}
