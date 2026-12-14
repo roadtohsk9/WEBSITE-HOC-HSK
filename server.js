@@ -374,7 +374,86 @@ async function persistPostgresState() {
     client.release();
   }
 }
+// ==========================================
+// TẠO TÀI KHOẢN ADMIN BAN ĐẦU TRÊN SUPABASE
+// ==========================================
 
+async function ensureInitialAdmin() {
+
+  if (!pgPool) return;
+
+  // Nếu đã có Admin thì không tạo thêm
+  const existingAdmin = db.users.find(
+    user => user.role === 'admin'
+  );
+
+  if (existingAdmin) {
+    console.log('Admin account already exists.');
+    return;
+  }
+
+  const username = String(
+    process.env.ADMIN_USERNAME || ''
+  ).trim();
+
+  const password = String(
+    process.env.ADMIN_PASSWORD || ''
+  );
+
+  if (!/^[a-zA-Z0-9_.-]{3,32}$/.test(username)) {
+    throw new Error(
+      'ADMIN_USERNAME chưa hợp lệ trên Render.'
+    );
+  }
+
+  if (password.length < 12) {
+    throw new Error(
+      'ADMIN_PASSWORD phải có ít nhất 12 ký tự.'
+    );
+  }
+
+  // Không cho phép trùng username học viên
+  const duplicated = db.users.some(
+    user =>
+      user.username.toLowerCase() === username.toLowerCase()
+  );
+
+  if (duplicated) {
+    throw new Error(
+      'Username ADMIN_USERNAME đã được tài khoản khác sử dụng.'
+    );
+  }
+
+  const now = new Date().toISOString();
+
+  const adminUser = {
+    id: makeId('admin'),
+    username,
+    passwordHash: await bcrypt.hash(password, 12),
+    role: 'admin',
+    access: [...ALL_COURSES],
+    createdAt: now,
+    updatedAt: now
+  };
+
+  db.users.push(adminUser);
+
+  try {
+    await saveDb();
+
+    console.log(
+      'Initial ROAD TO HSK 9 admin account created.'
+    );
+
+  } catch (error) {
+
+    db.users = db.users.filter(
+      user => user.id !== adminUser.id
+    );
+
+    throw error;
+  }
+}
 let persistedSnapshot = null;
 let persistQueue = Promise.resolve();
 async function saveDb() {
@@ -833,8 +912,12 @@ async function ensureStorageBuckets() {
 }
 
 try {
-  if(pgPool)await loadPostgresState();
-  await ensureStorageBuckets();
+  if (pgPool) {
+  await loadPostgresState();
+  await ensureInitialAdmin();
+}
+
+await ensureStorageBuckets();
   const httpServer=app.listen(PORT,'0.0.0.0',()=>console.log(`ROAD TO HSK 9 is running on 0.0.0.0:${PORT}`));
   const shutdown=signal=>{
     console.log(`Received ${signal}; closing HTTP server.`);
