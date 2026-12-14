@@ -75,10 +75,10 @@ async function init() {
     $('#refreshTasks').onclick = loadData;
 
     // UPLOAD AUDIO / HÌNH ẢNH
-    bindUpload('#lessonAudioFile', '#lessonAudioUrl');
-    bindUpload('#lessonImageFile', '#lessonImageUrl');
-    bindUpload('#taskAudioFile', '#taskAudioUrl');
-    bindUpload('#taskImageFile', '#taskImageUrl');
+    bindUpload('#lessonAudioFile', '#lessonAudioUrl', 'lesson-media');
+    bindUpload('#lessonImageFile', '#lessonImageUrl', 'lesson-media');
+    bindUpload('#taskAudioFile', '#taskAudioUrl', 'hskk-media');
+    bindUpload('#taskImageFile', '#taskImageUrl', 'hskk-media');
 
     if ($('#vocabEditor') && !$('#vocabEditor').children.length) {
       addVocabRow();
@@ -266,7 +266,14 @@ function sanitizeRichHTML(input = '') {
 // Chuyển nội dung bài cũ thành các đoạn
 function toEditorHTML(value = '') {
 
-  const raw = String(value || '');
+  const rawValue = String(value || '');
+  const decoded = document.createElement('textarea');
+  let raw = rawValue;
+
+  for (let i = 0; i < 2 && /&(?:amp;)?lt;\/?(?:p|div|br|strong|b|em|i|u|ul|ol|li|h[2-4]|blockquote)\b/i.test(raw); i += 1) {
+    decoded.innerHTML = raw;
+    raw = decoded.value;
+  }
 
   if (/<\/?[a-z][^>]*>/i.test(raw)) {
     return sanitizeRichHTML(raw);
@@ -317,11 +324,7 @@ function bindRichEditor() {
 
       editor.focus();
 
-      document.execCommand(
-        button.dataset.format,
-        false,
-        null
-      );
+      document.execCommand(button.dataset.format, false, null);
 
       syncLessonContent();
     });
@@ -331,8 +334,14 @@ function bindRichEditor() {
   editor.addEventListener('input', syncLessonContent);
   editor.addEventListener('keyup', syncLessonContent);
 
-  editor.addEventListener('paste', () => {
-    setTimeout(syncLessonContent, 0);
+  editor.addEventListener('paste', event => {
+    event.preventDefault();
+    const clipboard=event.clipboardData;
+    const pastedHTML=clipboard?.getData('text/html');
+    const pastedText=clipboard?.getData('text/plain')||'';
+    const clean=pastedHTML?sanitizeRichHTML(pastedHTML):toEditorHTML(pastedText);
+    document.execCommand('insertHTML',false,clean);
+    syncLessonContent();
   });
 }
 
@@ -355,6 +364,9 @@ function addIntroQuestion(value = '') {
     <div class="repeater-head">
       <strong>Câu hỏi đầu bài #${index}</strong>
 
+      <button type="button" class="btn btn-light btn-sm move-up" aria-label="Chuyển lên">↑</button>
+      <button type="button" class="btn btn-light btn-sm move-down" aria-label="Chuyển xuống">↓</button>
+
       <button type="button"
         class="btn btn-danger btn-sm remove-row">
         Xóa
@@ -369,9 +381,19 @@ function addIntroQuestion(value = '') {
     >${esc(value)}</textarea>
   `;
 
-  wrap.querySelector('.remove-row').onclick = () => wrap.remove();
+  wrap.querySelector('.remove-row').onclick = () => {wrap.remove();refreshIntroQuestionLabels();};
+  wrap.querySelector('.move-up').onclick=()=>{if(wrap.previousElementSibling)container.insertBefore(wrap,wrap.previousElementSibling);refreshIntroQuestionLabels();};
+  wrap.querySelector('.move-down').onclick=()=>{if(wrap.nextElementSibling)container.insertBefore(wrap.nextElementSibling,wrap);refreshIntroQuestionLabels();};
 
   container.appendChild(wrap);
+  refreshIntroQuestionLabels();
+}
+
+function refreshIntroQuestionLabels(){
+  document.querySelectorAll('#introQuestionEditor .intro-question-row').forEach((row,index)=>{
+    const label=row.querySelector('.repeater-head strong');
+    if(label)label.textContent=`Câu hỏi đầu bài #${index+1}`;
+  });
 }
 
 function getIntroQuestions() {
@@ -1161,7 +1183,7 @@ async function deleteLesson(id) {
 // =====================================================
 // UPLOAD AUDIO / HÌNH ẢNH
 // =====================================================
-function bindUpload(fileSelector, urlSelector) {
+function bindUpload(fileSelector, urlSelector, bucket) {
 
   const fileInput = $(fileSelector);
   const urlInput = $(urlSelector);
@@ -1177,6 +1199,7 @@ function bindUpload(fileSelector, urlSelector) {
     const form = new FormData();
 
     form.append('file', file);
+    form.append('bucket', bucket);
 
     toast('Đang tải...');
 
