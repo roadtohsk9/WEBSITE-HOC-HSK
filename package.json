@@ -4,13 +4,26 @@
   "private": true,
   "description": "Learning platform for HSK 3.0 and HSK speaking practice",
   "type": "module",
-  "scripts": { "start": "node server.js", "dev": "node --watch server.js" },
-  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test",
+    "migrate:legacy": "node scripts/import-legacy-db.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
     "bcryptjs": "^2.4.3",
+    "connect-pg-simple": "^10.0.0",
     "dotenv": "^16.4.5",
     "express": "^4.21.2",
     "express-session": "^1.18.1",
-    "multer": "^1.4.5-lts.1"
+    "file-type": "^22.3.0",
+    "html-entities": "^2.6.0",
+    "multer": "^2.0.2",
+    "pg": "^8.23.1",
+    "sanitize-html": "^2.18.2"
   }
 }

@@ -1,146 +1,85 @@
 # ROAD TO HSK 9
 
-Learning platform prototype for HSK 3–6 and HSK speaking practice.
+Web LMS for HSK reading, vocabulary, quizzes, progress tracking and HSKK speaking practice.
 
-## 1. Main features
-
-### Student space
-- Login by username and password issued by Admin.
-- Dashboard with HSK 3, HSK 4, HSK 5 and HSK 6 learning paths.
-- Lessons grouped by editable **Unit title** (large sidebar section) and **Section title** (small lesson section).
-- Separate textbook and workbook content.
-- Two-pane lesson reader with a draggable divider; the selected width is remembered by the browser.
-- Audio player with play/pause, seek, playback speed and volume. If a lesson has no audio file, the browser's Chinese text-to-speech is used as a basic fallback.
-- Vocabulary table, search, multiple-choice quizzes, explanations, automatic quiz scoring and completion tracking.
-- A dedicated speaking practice room for HSK 4, 5 and 6.
-- Microphone recording, playback preview, DeepSeek speech-to-text and AI feedback. Speaking attempts are stored for the student and Admin.
-
-### Admin Studio
-- Create student accounts with only username and password.
-- View student progress and average quiz scores.
-- Create, edit and delete textbook/workbook lessons.
-- Add vocabulary as repeatable table rows.
-- Add multiple-choice questions, four options, correct answer and explanation.
-- Add lesson audio and images by URL or file upload.
-- Create, edit and delete HSK speaking questions for HSK 4–6.
-- Each speaking prompt can contain audio, a picture, a reference text, preparation time, answer time and scoring rubric.
-- View saved AI speaking score reports.
-
-## 2. Requirements
+## Requirements
 
 - Node.js 20 or later.
-- A modern browser (Chrome or Edge recommended).
-- Microphone permission and HTTPS for remote hosting. `localhost` is allowed for local microphone use.
-- A DeepSeek API key for AI speaking evaluation. The rest of the website works without it.
+- A Supabase project for production (PostgreSQL and Storage).
+- HTTPS for deployed microphone recording and secure session cookies.
 
-## 3. Run locally
+## Run locally
 
-1. Open this folder in Terminal / PowerShell.
-2. Install dependencies:
+1. Copy `.env.example` to `.env` and set a unique `SESSION_SECRET`, `ADMIN_USERNAME` and `ADMIN_PASSWORD`.
+2. Install packages and start the server:
 
-   ```bash
-   npm install
-   ```
-
-3. Copy `.env.example` to `.env`.
-
-   Windows PowerShell:
    ```powershell
-   Copy-Item .env.example .env
+   npm install
+   npm run dev
    ```
 
-   macOS / Linux:
-   ```bash
-   cp .env.example .env
+3. Open `http://localhost:3000`. If `DATABASE_URL` is unset, local development uses the existing `data/db.json` and `uploads/` files. The app does not replace an existing JSON database. A new local database requires the admin credentials above and starts without generated lesson content.
+
+Run the test suite with `npm test`.
+
+## Supabase setup
+
+1. Create a Supabase project.
+2. Open **SQL Editor** and run the migration in `supabase/migrations/202612140001_initial_lms_schema.sql`.
+3. In the Supabase project settings, get the PostgreSQL connection string. Set it as `DATABASE_URL` (prefer the pooler connection string for hosted applications).
+4. Set `SUPABASE_URL` and the server-only `SUPABASE_SERVICE_ROLE_KEY`. Never add the service-role key to frontend code or commit it.
+5. To preserve and import this workspace's existing JSON data, run:
+
+   ```powershell
+   npm run migrate:legacy
    ```
 
-4. Open `.env` and change `SESSION_SECRET`, `ADMIN_USERNAME` and `ADMIN_PASSWORD`. Set the DeepSeek key if you want AI speaking evaluation.
-5. Start the server:
+   The command is repeatable and inserts missing records without deleting or overwriting existing database rows. Keep `data/db.json` and `uploads/` backed up until you have checked the imported users, lessons, progress and speaking results. Existing bcrypt password hashes are retained.
+6. On startup, the backend creates the public `lesson-media` and `hskk-media` Storage buckets if they do not exist. Admin-only upload endpoints validate MIME type and file signature, enforce the 25 MB limit, and upload through the backend.
 
-   ```bash
-   npm start
-   ```
+The migration creates `users`, `lessons`, `hskk_tasks`, `student_progress`, `quiz_results`, `speaking_results`, `lesson_annotations`, and the persistent `user_sessions` table. It enables RLS without public client policies; all data access goes through the authenticated Express API. The service key is only used server-side for Storage. PostgreSQL holds the production records and sessions; production does not use the JSON file as a fallback.
 
-6. Open `http://localhost:3000`.
+## Render deployment
 
-The initial demo accounts are read from `.env` on the **first run only**:
+1. Push the project to a Git provider and create a Render **Web Service** from it.
+2. Select Node as the runtime. Use build command `npm install` and start command `npm start`.
+3. Add these environment variables in Render:
 
-- Admin: `admin` / `RoadAdmin!2026`
-- Student: `hskstudent` / `LearnHSK!2026`
+   | Name | Value |
+   | --- | --- |
+   | `NODE_ENV` | `production` |
+   | `SESSION_SECRET` | A new random secret of at least 32 characters |
+   | `DATABASE_URL` | Supabase PostgreSQL connection string |
+   | `SUPABASE_URL` | Supabase project URL |
+   | `SUPABASE_SERVICE_ROLE_KEY` | Supabase service-role key (secret) |
+   | `DEEPSEEK_API_KEY` | Optional; required only for AI HSKK scoring |
+   | `DEEPSEEK_MODEL` | Optional; defaults to `deepseek-flash` |
 
-Change those values in `.env` before the first run. The database is created automatically at `data/db.json`. If the database has already been created, changing the seed credentials in `.env` will not rewrite existing accounts.
+   Render supplies `PORT`; the server binds to `0.0.0.0`.
+4. Run the SQL migration before the first deployment. Import legacy data from a trusted local machine with `DATABASE_URL` set, or from the Render shell with the old JSON file available.
+5. Wait for `/api/health` to report `{"ok":true,"database":"connected"}`. The endpoint does not expose credentials.
+6. Sign in with an account imported from the existing database. If the PostgreSQL database is empty, the service intentionally does not create demo users or lesson content.
 
-## 4. Admin workflow
+Do not set `SUPABASE_SERVICE_ROLE_KEY` in any `public/` JavaScript or HTML. Use a single Render instance unless you add distributed-safe update locking; the app currently keeps a synchronized process cache for the API while PostgreSQL is the durable store.
 
-1. Open `http://localhost:3000/admin.html` and sign in as Admin.
-2. Open **Tài khoản học viên** to issue a username and password.
-3. Open **Giáo trình & bài tập** to create a lesson.
-   - Pick HSK 3, 4, 5 or 6.
-   - Pick `Giáo trình / Bài khóa` or `Sách bài tập`.
-   - Enter a Unit title such as `BÀI KHÓA SỐ 1`.
-   - Enter a Section title such as `Phần 1 · Bài khóa chính`.
-   - Add the Chinese text, translation, pinyin and optional media.
-   - Add vocabulary rows and quiz questions.
-4. Add a workbook lesson with the same Unit title to make the textbook/workbook switch available for that unit.
-5. Open **Kho đề HSKK** and add the level, task type, prompt, timing, rubric, audio and/or image.
-6. Student lessons become visible immediately after saving.
+## Data backup and recovery
 
-### Suggested HSKK 3.0 bank structure
+- Back up PostgreSQL regularly with `pg_dump` using the Supabase database connection string and store the backup outside this repository.
+- Back up media in both Supabase Storage buckets separately; PostgreSQL backups do not contain uploaded object contents.
+- Keep the original `data/db.json` and `uploads/` until the migration and media checks are complete.
+- Test restoring a database backup before relying on it.
 
-The sample bank contains five tasks for each level: two *Listen and Retell*, one *Picture Description*, and two *Answer the Questions*. Admin can replace each sample task's audio/image and wording. The question types and task timers are editable.
+## Existing features
 
-The official CTI pages currently show HSK Speaking level 4 as 3 sections / 5 questions / about 20 minutes including 10 minutes of preparation; levels 5 and 6 are 3 sections / 5 questions / about 23 minutes including 10 minutes of preparation. The published question distribution is 2 Listen and Retell, 1 Picture Description and 2 Answer the Questions. This app supports practice question-by-question; the per-task practice timers in Admin are independent and should be configured to match the exact mock-exam flow you want.
+- Student dashboard, HSK course access, lesson reader, textbook/workbook switching, audio playback, vocabulary search, quizzes and progress.
+- Admin account, lesson and HSKK task management.
+- HSKK audio recording, ASR and AI feedback (requires a DeepSeek key).
+- Lesson HTML formatting and pre-reading questions.
+- Per-user, per-lesson highlights and private notes.
 
-## 5. DeepSeek configuration and scoring limits
+## Notes
 
-Set the following in `.env`:
-
-```env
-DEEPSEEK_API_KEY=your_api_key
-DEEPSEEK_MODEL=deepseek-flash
-```
-
-The server sends the audio to DeepSeek's ASR endpoint, then sends the transcript, task prompt and optional reference text to Chat Completions for structured feedback. The API key remains on the server and is never embedded in browser JavaScript.
-
-**Important scoring limitation:** the ASR endpoint returns a transcript. It does not return a phoneme-by-phoneme or tone-by-tone pronunciation score. Consequently, `pronunciation_proxy` and `fluency_proxy` are labelled as indirect estimates derived from the recognition result. Do not treat them as an official HSK score or a reliable acoustic pronunciation diagnosis. For precise initials/finals/tone assessment, integrate a dedicated Chinese speech assessment service that analyzes audio acoustics directly.
-
-The ASR request accepts 16-bit PCM WAV / Ogg Opus, up to 8 MB and up to 120 seconds. The browser recorder converts captured audio to mono 16 kHz PCM WAV before sending it to the server.
-
-## 6. Data and deployment notes
-
-- Demo persistence: `data/db.json`.
-- Uploaded media: `uploads/`.
-- `.env` contains secrets and must not be committed.
-- This is a functional starter, not a hardened production service. Before public deployment, use HTTPS, a persistent session store, a production database (e.g. PostgreSQL), rate limiting, backups, file scanning/limits, proper monitoring and a password reset policy.
-- The uploaded course text, questions, images and audio are expected to be content you own or are licensed to use. The included lesson text is an original sample, not an imported textbook chapter.
-
-## 7. Project structure
-
-```text
-road-to-hsk9/
-  server.js                 Express API, sessions, data storage and DeepSeek integration
-  package.json
-  .env.example
-  data/                     JSON database created on first run
-  uploads/                  Uploaded audio and images
-  public/
-    index.html              Student dashboard and login
-    learn.html              Split-pane lesson reader
-    hskk.html               Speaking practice room
-    admin.html              Admin Studio and login
-    assets/styles.css       Shared visual theme
-    assets/shared.js        API and shared helpers
-    assets/index.js         Student dashboard logic
-    assets/learn.js         Lesson/audio/vocabulary/quiz logic
-    assets/hskk.js          Recorder, WAV conversion and AI report logic
-    assets/admin.js         Account and content management logic
-```
-
-## Official references checked
-
-- CTI — HSK Speaking level 4 test structure: https://www.chinesetest.cn/HSKK/2
-- CTI — HSK Speaking level 5 test structure: https://www.chinesetest.cn/HSKK/3?lang=en
-- CTI — HSK Speaking level 6 test structure: https://www.chinesetest.cn/HSKK/4
-- CTI — HSK 3.0 second global pilot announcement (2026): https://admin.chinesetest.cn/gonewcontent.do?id=51236758
-- DeepSeek — Chat Completions: https://api-docs.deepseek.com/api/create-chat-completion/
-- DeepSeek — Speech to Text: https://api-docs.deepseek.com/guides/asr/
+- Lesson HTML is sanitized on the server. It allows only the configured reading tags and text alignment styles.
+- Highlight offsets are recalculated using selected text and nearby context when lesson content changes; ambiguous matches are not highlighted.
+- DeepSeek transcription-based pronunciation indicators are estimates, not phoneme- or tone-level scores.
+- Keep credentials out of source control. `.env` is ignored by Git.
