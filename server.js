@@ -34,13 +34,128 @@ if (!isProduction) {
   fs.mkdirSync(path.dirname(DB_FILE), { recursive: true });
   fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 }
-const pgPool = databaseUrl ? new Pool({ connectionString: databaseUrl, ssl: isProduction ? { rejectUnauthorized: true } : undefined }) : null;
-const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVER_KEY;
-const supabase = process.env.SUPABASE_URL && supabaseKey
-  ? createClient(process.env.SUPABASE_URL, supabaseKey, { auth: { autoRefreshToken: false, persistSession: false } })
-  : null;
-const PgSessionStore = connectPgSimple(session);
+// ============================================
+// SUPABASE POSTGRESQL SSL CONFIGURATION
+// ============================================
 
+function normalizeCaCertificate(value = '') {
+  return String(value)
+    .trim()
+    .replace(/\\n/g, '\n')
+    .replace(/\r\n/g, '\n');
+}
+
+
+// Loại bỏ tham số SSL trong URL để tránh pg ghi đè
+// cấu hình SSL và chứng chỉ CA được khai báo riêng.
+function removeConnectionStringSslOptions(rawUrl) {
+  let parsed;
+
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    throw new Error(
+      'DATABASE_URL không hợp lệ. Kiểm tra connection string Supabase.'
+    );
+  }
+
+  const sslParameters = new Set([
+    'sslmode',
+    'sslrootcert',
+    'sslcert',
+    'sslkey',
+    'ssl'
+  ]);
+
+  for (const key of [...parsed.searchParams.keys()]) {
+    if (sslParameters.has(key.toLowerCase())) {
+      parsed.searchParams.delete(key);
+    }
+  }
+
+  return parsed.toString();
+}
+
+
+// Đọc chứng chỉ CA từ Render Environment
+const supabaseCaCert = normalizeCaCertificate(
+  process.env.SUPABASE_CA_CERT || ''
+);
+
+
+// Kiểm tra chứng chỉ
+if (isProduction && !supabaseCaCert) {
+  throw new Error(
+    'Thiếu SUPABASE_CA_CERT. Hãy thêm chứng chỉ CA của Supabase vào Render Environment.'
+  );
+}
+
+if (
+  isProduction &&
+  (
+    !supabaseCaCert.includes('-----BEGIN CERTIFICATE-----') ||
+    !supabaseCaCert.includes('-----END CERTIFICATE-----')
+  )
+) {
+  throw new Error(
+    'SUPABASE_CA_CERT không đúng định dạng PEM.'
+  );
+}
+
+
+// Tạo PostgreSQL connection pool
+const pgPool = databaseUrl
+  ? new Pool({
+      connectionString: isProduction
+        ? removeConnectionStringSslOptions(databaseUrl)
+        : databaseUrl,
+
+      ...(isProduction
+        ? {
+            ssl: {
+              ca: supabaseCaCert,
+              rejectUnauthorized: true
+            }
+          }
+        : {}),
+
+      max: Number(process.env.PG_POOL_MAX || 10),
+
+      idleTimeoutMillis: 30000,
+
+      connectionTimeoutMillis: 10000
+    })
+  : null;
+
+
+// ============================================
+// SUPABASE STORAGE CLIENT
+// ============================================
+
+const supabaseKey =
+  process.env.SUPABASE_SERVICE_ROLE_KEY ||
+  process.env.SUPABASE_SERVER_KEY;
+
+const supabase =
+  process.env.SUPABASE_URL && supabaseKey
+    ? createClient(
+        process.env.SUPABASE_URL,
+        supabaseKey,
+        {
+          auth: {
+            autoRefreshToken: false,
+            persistSession: false
+          }
+        }
+      )
+    : null;
+
+
+// ============================================
+// POSTGRES SESSION STORE
+// ============================================
+
+const PgSessionStore = connectPgSimple(session);
 function legacySampleSeed() {
   const adminUsername = process.env.ADMIN_USERNAME || '';
   const adminPassword = process.env.ADMIN_PASSWORD || '';
