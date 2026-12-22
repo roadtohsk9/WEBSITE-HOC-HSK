@@ -562,6 +562,11 @@ mark.annotation-highlight{background:linear-gradient(transparent 12%,rgba(255,22
 }
 .vocab-toggle-count{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--brand);color:#fff;font:800 10px var(--sans);margin-left:2px}
 
+/* ---------- Tranh đề bài: hiển thị đủ, vừa chiều rộng khung ---------- */
+.task-img,.task-media,.lesson-copy img,.prompt-card img,.room img,.read-pane img{display:block;width:100%;max-width:100%;height:auto;max-height:none;object-fit:contain;border-radius:16px;margin:14px auto;background:var(--bg-soft)}
+.room > *,.prompt-card,.read-pane,.lesson-copy{min-width:0;max-width:100%}
+.task-img,.task-media{overflow:hidden}
+
 /* ---------- Chuyển trang & chế độ giảm chuyển động ---------- */
 @view-transition{navigation:auto}
 ::view-transition-old(root){animation:vt-out .28s var(--ease) both}
