@@ -83,3 +83,14 @@ Do not set `SUPABASE_SERVICE_ROLE_KEY` in any `public/` JavaScript or HTML. Use 
 - Highlight offsets are recalculated using selected text and nearby context when lesson content changes; ambiguous matches are not highlighted.
 - DeepSeek transcription-based pronunciation indicators are estimates, not phoneme- or tone-level scores.
 - Keep credentials out of source control. `.env` is ignored by Git.
+
+## Giao diện học viên v2
+
+- Trang chủ, trang học bài và phòng luyện HSKK dùng bộ giao diện mới `public/assets/ui.css` và `public/assets/ui-core.js`. Trang quản trị vẫn dùng `styles.css` cũ.
+- Giao diện sáng / tối: mặc định theo hệ điều hành, người dùng đổi bằng nút trên thanh trên. Lựa chọn được lưu trong trình duyệt.
+- Ngôn ngữ giao diện: Tiếng Việt, English, 简体中文. Nội dung bài học giữ nguyên theo dữ liệu.
+- Tra từ toàn cục (phím `/` hoặc nút "Tra từ"): tìm theo chữ Hán, pinyin hoặc nghĩa trong các từ vựng đã mở. Trong bài học, nhấp đúp chữ Hán để tra nhanh.
+- Thanh tác vụ khi học bài: phát/dừng, tốc độ, âm lượng, chuyển giáo trình/bài tập, hoàn thành. Phím tắt: `Space` phát/dừng, `←/→` tua 5 giây, `F` chế độ tập trung.
+- HSKK chia theo 5 dạng: Nghe & nhắc lại, Miêu tả tranh, Trả lời câu hỏi, Quan điểm, Khác. Có nút nghe đề (file audio hoặc giọng đọc máy), chỉnh tốc độ, hiện văn bản mẫu, đo mức micro khi ghi âm.
+- Hiệu ứng: chuyển trang mượt (View Transitions), hiện dần khi cuộn, số đếm và vòng tiến độ, tôn trọng cài đặt "giảm chuyển động" của hệ điều hành.
+- Không thay đổi API hay cơ sở dữ liệu.

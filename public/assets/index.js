@@ -1,46 +1,94 @@
-let appData = null;
 const $ = (s) => document.querySelector(s);
+const T = (k, v) => RTH.t(k, v);
+let appData = null, me = null;
+
 async function init() {
   try {
-    const me = await currentUser();
-    if (!me) return bindLogin();
+    me = await currentUser();
+    if (!me) return showLogin();
     if (me.role === 'admin') { location.href = '/admin.html'; return; }
-    $('#loginScreen').classList.add('hidden'); $('#appShell').classList.remove('hidden');
-    $('#userName').textContent = me.username; $('#userAvatar').textContent = initials(me.username);
-    $('#todayLabel').textContent = new Intl.DateTimeFormat('vi-VN',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}).format(new Date());
-    $('#logoutBtn').addEventListener('click', logout); $('#menuToggle').addEventListener('click',()=>$('#sidebar').classList.toggle('open'));
-    const data = await API.get('/api/data'); appData = data; render();
-  } catch (e) { toast(e.message,'error'); bindLogin(); }
+    RTH.showApp();
+    $('#userName').textContent = me.username;
+    $('#userAvatar').textContent = initials(me.username);
+    $('#logoutBtn').addEventListener('click', logout);
+    $('#quickRead').addEventListener('click', () => continueLearning());
+    $('#continueBtn').addEventListener('click', () => continueLearning());
+    appData = await API.get('/api/data');
+    RTH.dict.setLessons(appData.lessons);
+    render();
+    RTH.onLang(render);
+  } catch (e) {
+    toast(e.message, 'error');
+    showLogin();
+  }
 }
-function bindLogin() {
-  $('#loginForm').addEventListener('submit', async e => {
-    e.preventDefault(); $('#loginBtn').disabled = true; $('#loginBtn').innerHTML = '<span class="loader"></span> Đang đăng nhập'; $('#loginError').textContent='';
-    try { await API.post('/api/auth/login',{username:$('#username').value,password:$('#password').value}); location.reload(); }
-    catch(err){ $('#loginError').textContent=err.message; $('#loginBtn').disabled=false; $('#loginBtn').innerHTML='Đăng nhập '+I('arrow'); }
-  });
+
+function showLogin() {
+  $('#loginScreen').classList.remove('hidden');
+  $('#appShell').classList.add('hidden');
 }
-function courseProgress(courseId) {
-  const lessons = appData.lessons.filter(l=>l.courseId===courseId);
-  const done = lessons.filter(l=>appData.progress[l.id]?.status==='completed').length;
-  return {done,total:lessons.length,pct:lessons.length?Math.round(done/lessons.length*100):0};
+
+function lastLesson() {
+  const { lessons, progress } = appData;
+  const recent = sortedRecent();
+  return recent.find(l => progress[l.id]?.status !== 'completed') || recent[0] || null;
 }
-function openLesson(lesson) { location.href=`/learn.html?id=${encodeURIComponent(lesson.id)}`; }
+
+function sortedRecent() {
+  return appData.lessons.slice().sort((a, b) => new Date(b.updatedAt || b.createdAt || 0) - new Date(a.updatedAt || a.createdAt || 0));
+}
+
+function continueLearning() {
+  const last = lastLesson();
+  if (!last) return toast(T('learn.noLessons'), 'error');
+  location.href = `/learn.html?id=${encodeURIComponent(last.id)}`;
+}
+
 function render() {
-  const {courses,lessons,progress}=appData;
-  const total=lessons.length, done=Object.values(progress).filter(p=>p.status==='completed').length;
-  const scores=Object.values(progress).map(p=>Number(p.bestScore)).filter(n=>Number.isFinite(n)&&n>0);
-  countUp($('#statLessons'),total); countUp($('#statDone'),done); scores.length?countUp($('#statAverage'),Math.round(scores.reduce((a,b)=>a+b,0)/scores.length),'/100'):$('#statAverage').textContent='—';
-  $('#statStreak').textContent=done?'Đang lên':'Bắt đầu'; $('#lessonCountLabel').textContent=`${total} bài`;
-  $('#courseCards').innerHTML=courses.map(c=>{const p=courseProgress(c.id);return `<article class="course-card"><div class="course-ico">${I('cap')}</div><div class="level">LEVEL ${c.level}</div><h3>${esc(c.name)}</h3><p>${esc(c.description||'')}</p><div class="progress-line"><i style="width:${p.pct}%"></i></div><div class="progress-meta"><span>${p.done}/${p.total} bài</span><span>${p.pct}%</span></div><button class="btn btn-light btn-sm" style="margin-top:14px;width:100%" data-course="${c.id}">Mở ${I('arrow')}</button></article>`}).join('');
-  $('#courseCards').querySelectorAll('[data-course]').forEach(b=>b.addEventListener('click',()=>scrollToCourse(b.dataset.course)));
-  $('#courseNav').innerHTML=courses.map(c=>{const rows=lessons.filter(l=>l.courseId===c.id);const unitGroups=[...new Set(rows.map(l=>l.unitTitle))];return `<div class="course-nav"><div class="course-head"><span>${esc(c.name)}</span><span class="course-tag">${rows.length}</span></div>${unitGroups.length?unitGroups.map(unit=>`<div class="lesson-nav"><b>${esc(unit)}</b>${rows.filter(l=>l.unitTitle===unit).map(l=>`<a href="/learn.html?id=${encodeURIComponent(l.id)}" style="display:block;margin-top:5px">${I('chevron')}${esc(l.title)}${l.bookType==='workbook'?' · BT':''}</a>`).join('')}</div>`).join(''):'<div class="lesson-nav">Trống</div>'}</div>`}).join('');
-  const recent=lessons.slice().sort((a,b)=>new Date(b.updatedAt||b.createdAt||0)-new Date(a.updatedAt||a.createdAt||0)).slice(0,5);
-  $('#recentLessons').innerHTML=recent.length?recent.map(l=>{const p=progress[l.id];return `<div class="activity-row"><div class="activity-bullet">${I(l.bookType==='workbook'?'pencil':'book')}</div><div style="min-width:0"><strong>${esc(l.title)}</strong><small>${esc(l.unitTitle)} · ${esc(l.courseId.toUpperCase())}</small></div><span class="activity-score">${p?.status==='completed'?I('check'):I('arrow')}</span><button class="btn btn-light btn-sm" data-open="${l.id}">Học</button></div>`}).join(''):'<div class="empty-state"><div class="empty-icon">'+I('book')+'</div><strong>Chưa có bài học</strong></div>';
-  $('#recentLessons').querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openLesson(lessons.find(l=>l.id===b.dataset.open))));
-  const last=recent.find(l=>progress[l.id]?.status!=='completed')||recent[0];
-  $('#continueBtn').onclick=()=>last?openLesson(last):toast('Chưa có bài học.');
-  $('#adminLink').innerHTML=appData.role==='admin'?`<a class="side-link" href="/admin.html"><span class="side-ico">${I('settings')}</span>Quản trị</a>`:'';
+  const { courses, lessons, progress } = appData;
+  const total = lessons.length;
+  const done = lessons.filter(l => progress[l.id]?.status === 'completed').length;
+  const pct = total ? Math.round(done / total * 100) : 0;
+  const scores = Object.values(progress).map(p => Number(p.bestScore)).filter(n => Number.isFinite(n) && n > 0);
+
+  $('#greeting').textContent = T('home.hello', { name: me.username });
+  $('#todayLabel').textContent = new Intl.DateTimeFormat(RTH.locale(), { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }).format(new Date());
+  RTH.countUp($('#statLessons'), total);
+  RTH.countUp($('#statDone'), done);
+  if (scores.length) RTH.countUp($('#statAvg'), Math.round(scores.reduce((a, b) => a + b, 0) / scores.length));
+  else $('#statAvg').textContent = '—';
+  RTH.ring($('#overallRing'), pct);
+  RTH.countUp($('#overallPct'), pct, '%');
+
+  const last = lastLesson();
+  $('#continueTitle').textContent = last ? last.title : T('home.nothing');
+  $('#continueBtn').disabled = !last;
+
+  $('#path').innerHTML = courses.length ? courses.map((c, idx) => {
+    const rows = lessons.filter(l => l.courseId === c.id);
+    const cDone = rows.filter(l => progress[l.id]?.status === 'completed').length;
+    const units = [...new Set(rows.map(l => l.unitTitle || ''))];
+    return `<details class="path-course" ${idx === 0 ? 'open' : ''}>
+      <summary><span class="chev">${I('chevron')}</span>
+        <span class="name">${esc(c.name)}<span class="desc">${esc(c.description || '')}</span></span>
+        ${c.locked ? `<span class="chip warn">${I('lock')}${T('home.locked')}</span>` : `<span class="chip">${cDone}/${rows.length}</span>`}
+      </summary>
+      <div class="path-body">${units.length ? units.map(u => `<div class="unit-title">${esc(u)}</div>` + rows.filter(l => (l.unitTitle || '') === u).map(l =>
+        `<a class="lesson-link" href="/learn.html?id=${encodeURIComponent(l.id)}"><span>${esc(l.title)}</span>${l.bookType === 'workbook' ? `<em class="chip">${T('learn.workbook')}</em>` : ''}${progress[l.id]?.status === 'completed' ? `<span class="done">${I('check')}</span>` : ''}</a>`).join('')).join('') : `<div class="muted" style="font-size:13px">${T('home.noPath')}</div>`}</div>
+    </details>`;
+  }).join('') : `<div class="empty">${I('cap')}<span>${T('home.noPath')}</span></div>`;
+
+  const recent = sortedRecent().slice(0, 5);
+  $('#recent').innerHTML = recent.length ? recent.map(l => {
+    const completed = progress[l.id]?.status === 'completed';
+    return `<a class="row" href="/learn.html?id=${encodeURIComponent(l.id)}">
+      <span class="row-ico">${I(l.bookType === 'workbook' ? 'pencil' : 'book')}</span>
+      <span class="row-body"><strong>${esc(l.title)}</strong><small>${esc(l.unitTitle || '')} · ${esc((l.courseId || '').toUpperCase())}</small></span>
+      ${completed ? `<span class="chip ok">${I('check')}${T('home.done')}</span>` : I('chevron', 'arr')}
+    </a>`;
+  }).join('') : `<div class="empty">${I('book')}<span>${T('home.noRecent')}</span></div>`;
+
+  RTH.reveal(document);
 }
-function scrollToCourse(id){const card=document.querySelector(`[data-course="${id}"]`);card?.closest('.course-card')?.scrollIntoView({behavior:'smooth',block:'center'});document.querySelectorAll('.course-card').forEach(el=>el.style.outline='none');card?.closest('.course-card')?.style.setProperty('outline','2px solid #6c9de8');}
-document.querySelector('[data-home]')?.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+
 init();

@@ -1,10 +1,97 @@
-<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="theme-color" content="#245fcf"><title>Phòng luyện nói HSK · ROAD TO HSK 9</title><link rel="stylesheet" href="/assets/styles.css"></head><body>
-<div id="loginScreen" class="login-screen"><div class="login-layout"><section class="login-art"><div><div class="brand" style="color:white"><div class="brand-mark"><i data-ico="logo"></i></div><div>ROAD TO HSK 9<small style="color:#c4e0ff">SPEAKING LAB</small></div></div><h1>Tự tin<br>cất lời.</h1></div><div class="login-illustration"><i data-ico="scene"></i></div></section><section class="login-form"><div class="eyebrow">SPEAKING PRACTICE</div><h2>Đăng nhập luyện nói</h2><form id="loginForm"><div class="field"><label>Username</label><input id="username" class="form-control" required></div><div class="field"><label>Password</label><input id="password" class="form-control" type="password" required></div><div id="loginError" class="muted"></div><button class="btn btn-primary">Đăng nhập <i data-ico="arrow"></i></button></form></section></div></div>
-<div id="appShell" class="app-shell hidden"><header class="topbar"><a class="brand" href="/"><div class="brand-mark"><i data-ico="logo"></i></div><div>ROAD TO HSK 9<small>SPEAKING LAB</small></div></a><div class="top-actions"><a href="/" class="btn btn-light btn-sm"><i data-ico="back"></i>Học tập</a><div class="user-chip"><div class="avatar" id="avatar">H</div><span id="userLabel"></span></div><button class="icon-btn" id="logoutBtn"><i data-ico="logout"></i></button></div></header>
-<main class="main hskk-page"><section class="welcome"><div><div class="eyebrow">HSK 3.0 · SPEAKING PRACTICE</div><h1>Phòng luyện nói HSKK</h1><p>Chọn đề, ghi âm, nhận phản hồi AI.</p></div><span class="pill">AI FEEDBACK</span></section>
-<div class="hskk-grid"><aside><div class="panel" style="margin-bottom:12px"><div class="panel-title"><h3>Chọn cấp độ</h3><span>HSK 4–6</span></div><div class="tabbar" style="width:100%;justify-content:space-between"><button class="tab active" data-level="4">HSK 4</button><button class="tab" data-level="5">HSK 5</button><button class="tab" data-level="6">HSK 6</button></div><div id="levelFormat" class="prompt-box" style="margin:12px 0 0;padding:11px;font-size:10px">3 phần · 5 câu · cấu trúc 2 + 1 + 2.</div></div><div class="task-list" id="taskList"></div></aside>
-<section class="recorder" id="practicePanel"><div class="eyebrow">PRACTICE ROOM</div><div class="empty-state"><div class="empty-icon"><i data-ico="mic"></i></div><strong>Chọn một đề</strong></div></section></div>
-<section class="panel" id="myResults" style="margin-top:17px"><div class="panel-title"><h3>Lịch sử</h3><span>RECENT</span></div><div id="myResultsBody" class="muted" style="font-size:11px">Đang tải...</div></section>
-<section class="panel" style="margin-top:17px"><div class="panel-title"><h3>Cách chấm</h3><span>SCORING</span></div><div class="two-col"><div style="font-size:11px;color:#7889a1;line-height:1.8"><b style="color:#3c5b82">Nội dung</b><br>Bám đề, bố cục, từ vựng, ngữ pháp.</div><div style="font-size:11px;color:#7889a1;line-height:1.8"><b style="color:#3c5b82">Phát âm*</b><br>Ước tính gián tiếp từ ASR, không thay giám khảo.</div></div></section>
-</main><audio id="stimulusAudio" controls class="hidden"></audio></div>
-<script src="/assets/icons.js"></script><script src="/assets/fx.js"></script><script src="/assets/shared.js"></script><script src="/assets/hskk.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2456d6">
+<script>try{var __t=localStorage.getItem('rth-theme');if(__t==='light'||__t==='dark')document.documentElement.setAttribute('data-theme',__t)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;600;800&display=swap" rel="stylesheet">
+<title data-i18n="hskk.title">Phòng luyện nói HSKK</title>
+<link rel="stylesheet" href="/assets/ui.css">
+</head>
+<body>
+<div class="bg-mesh" aria-hidden="true"></div>
+
+<!-- Đăng nhập -->
+<section id="loginScreen" class="auth hidden">
+  <div class="auth-art">
+    <div class="brand"><div class="brand-mark">说</div><div class="brand-text"><b>ROAD TO HSK 9</b><small data-i18n="app.speak">Phòng luyện nói</small></div></div>
+    <div><h1 data-i18n="login.speakA">Tự tin cất lời.</h1><p data-i18n="login.speakB" style="margin-top:14px">Ghi âm, nghe lại, nhận phản hồi AI.</p></div>
+    <span class="glyph">说</span>
+    <div class="foot">HSKK · SPEAKING LAB</div>
+  </div>
+  <div class="auth-form">
+    <div class="card auth-card spot">
+      <div class="theme-row"><div data-lang-switch></div><button type="button" class="icon-btn sm" data-theme-toggle></button></div>
+      <div class="eyebrow" data-i18n="hskk.eyebrow">HSK 3.0 · LUYỆN NÓI</div>
+      <h2 data-i18n="login.title">Chào mừng trở lại</h2>
+      <p class="lead" data-i18n="login.lead">Dùng tài khoản được cấp.</p>
+      <form id="loginForm">
+        <div class="field"><label for="username" data-i18n="login.user">Tên đăng nhập</label><input class="input" id="username" autocomplete="username" required></div>
+        <div class="field"><label for="password" data-i18n="login.pass">Mật khẩu</label><input class="input" id="password" type="password" autocomplete="current-password" required></div>
+        <div id="loginError" class="err" role="alert"></div>
+        <button class="btn btn-block" id="loginBtn" type="submit"><span data-i18n="login.btn">Đăng nhập</span></button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- Ứng dụng -->
+<div id="appShell" class="hidden">
+<header class="topbar">
+  <a class="brand" href="/"><div class="brand-mark">说</div><div class="brand-text"><b>ROAD TO HSK 9</b><small data-i18n="app.speak">Phòng luyện nói</small></div></a>
+  <nav class="topnav">
+    <a class="nav-link" href="/" data-i18n="nav.home">Trang chủ</a>
+    <a class="nav-link on" href="/hskk.html" data-i18n="nav.speaking">Luyện nói</a>
+  </nav>
+  <div class="top-tools">
+    <button type="button" class="tool-btn" data-dict-open><i data-ico="search"></i><span data-i18n="nav.dict">Tra từ</span><kbd>/</kbd></button>
+    <div data-lang-switch></div>
+    <button type="button" class="icon-btn" data-theme-toggle></button>
+    <div class="user-chip"><div class="avatar" id="avatar">H</div><span id="userLabel"></span></div>
+    <button type="button" class="icon-btn" id="logoutBtn" data-i18n-title="nav.logout"><i data-ico="logout"></i></button>
+  </div>
+</header>
+
+<main class="container hskk-page">
+  <section class="card hskk-hero rv">
+    <div>
+      <div class="eyebrow" data-i18n="hskk.eyebrow">HSK 3.0 · LUYỆN NÓI</div>
+      <h1 data-i18n="hskk.title">Phòng luyện nói HSKK</h1>
+      <p class="sub" data-i18n="hskk.lead">Chọn dạng bài, nghe đề, ghi âm và nhận phản hồi AI.</p>
+    </div>
+    <div class="level-box"><small data-i18n="hskk.level">Cấp độ</small><div class="seg" id="levelSeg"></div></div>
+  </section>
+
+  <nav class="skill-tabs rv" id="skillTabs" aria-label="Skill"></nav>
+
+  <div class="hskk-body">
+    <aside class="card task-pane rv">
+      <div class="side-head"><h3 data-i18n="hskk.tasks">Đề luyện</h3><span class="count" id="taskCount"></span></div>
+      <div class="task-list" id="taskList"></div>
+    </aside>
+    <section class="card room rv" id="practicePanel"></section>
+  </div>
+
+  <section class="card hskk-foot rv">
+    <div class="side-head"><h3 data-i18n="hskk.history">Lịch sử luyện tập</h3></div>
+    <div id="myResultsBody"></div>
+  </section>
+  <p class="muted" style="font-size:12.5px;margin:14px 4px 0" data-i18n="hskk.scoringNote">AI chấm nội dung.</p>
+</main>
+
+<nav class="mdock" aria-label="Điều hướng">
+  <a href="/"><i data-ico="home"></i><span data-i18n="nav.home">Trang chủ</span></a>
+  <a class="on" href="/hskk.html"><i data-ico="mic"></i><span data-i18n="nav.speaking">Luyện nói</span></a>
+  <button type="button" data-dict-open><i data-ico="search"></i><span data-i18n="nav.dict">Tra từ</span></button>
+  <button type="button" data-theme-toggle></button>
+</nav>
+</div>
+
+<script src="/assets/icons.js"></script>
+<script src="/assets/shared.js"></script>
+<script src="/assets/ui-core.js"></script>
+<script src="/assets/hskk.js"></script>
+</body>
+</html>
