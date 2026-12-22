@@ -72,10 +72,13 @@
       <div class="read-tools">
         <span class="label" data-i18n="learn.tabText">Bài đọc</span>
         <div>
-          <button class="icon-btn sm" id="zoomOutBtn" type="button" data-i18n-title="learn.smaller">A-</button>
-          <button class="icon-btn sm" id="zoomInBtn" type="button" data-i18n-title="learn.larger">A+</button>
+          <button class="btn btn-soft btn-sm" id="vocabToggleBtn" type="button"><i data-ico="bulb"></i><span data-i18n="learn.vocab">Từ vựng</span></button>
           <button class="icon-btn sm" id="expandBtn" type="button" data-i18n-title="learn.focus"></button>
         </div>
+      </div>
+      <div class="adjust-bar" role="group" aria-label="Điều chỉnh">
+        <label><span data-i18n="learn.fontSize">Cỡ chữ</span><input id="fontRange" type="range" min="17" max="26" step="1" value="20"><output id="fontOut">20</output></label>
+        <label><span data-i18n="learn.width">Độ rộng</span><input id="widthRange" type="range" min="560" max="1100" step="20" value="860"><output id="widthOut">860</output></label>
       </div>
       <div id="lessonContent"></div>
     </section>

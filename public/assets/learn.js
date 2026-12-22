@@ -423,22 +423,32 @@ function setupControls() {
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('expand-mode')) setExpand(false); });
 
   // Cỡ chữ bài đọc
-  $('#zoomOutBtn').onclick = () => setFont(lessonFontSize - 1);
-  $('#zoomInBtn').onclick = () => setFont(lessonFontSize + 1);
+  $('#fontRange').addEventListener('input', e => setFont(Number(e.target.value)));
+  const widthRange = $('#widthRange');
+  const setWidth = v => {
+    document.documentElement.style.setProperty('--read-w', v + 'px');
+    widthRange.value = v; $('#widthOut').textContent = v;
+    try { localStorage.setItem('rth-width', String(v)); } catch (e) {}
+  };
+  let storedW = null; try { storedW = Number(localStorage.getItem('rth-width')); } catch (e) {}
+  setWidth(storedW >= 560 && storedW <= 1100 ? storedW : 860);
+  widthRange.addEventListener('input', e => setWidth(Number(e.target.value)));
+  $('#vocabToggleBtn').addEventListener('click', () => $('#collapseVocabBtn').click());
 
   // Thu gọn từ vựng
   const workspace = $('#splitWorkspace'), collapseBtn = $('#collapseVocabBtn');
   const setCollapsed = collapsed => {
     workspace.classList.toggle('vocab-collapsed', collapsed);
-    collapseBtn.innerHTML = I('chevron');
-    collapseBtn.style.transform = collapsed ? 'rotate(180deg)' : '';
+    collapseBtn.innerHTML = I('x');
+    collapseBtn.style.transform = '';
     collapseBtn.title = T(collapsed ? 'learn.expand' : 'learn.collapse');
     collapseBtn.setAttribute('aria-label', collapseBtn.title);
     collapseBtn.setAttribute('aria-expanded', String(!collapsed));
     try { localStorage.setItem('rth-vocab-collapsed', collapsed ? '1' : '0'); } catch (e) {}
+    $('#vocabToggleBtn')?.classList.toggle('on', !collapsed);
   };
   let stored1 = null; try { stored1 = localStorage.getItem('rth-vocab-collapsed'); } catch (e) {}
-  setCollapsed(stored1 === '1');
+  setCollapsed(stored1 !== '0'); // ngăn từ vựng mặc định đóng
   collapseBtn.onclick = () => setCollapsed(!workspace.classList.contains('vocab-collapsed'));
 
   // Tab trên điện thoại
@@ -500,6 +510,7 @@ function setupControlLabels() {
 let lessonFontSize = 20;
 function setFont(v) {
   lessonFontSize = Math.max(17, Math.min(26, v));
+  $('#fontRange').value = lessonFontSize; $('#fontOut').textContent = lessonFontSize;
   try { localStorage.setItem('rth-font', String(lessonFontSize)); } catch (e) {}
   applyLessonFont();
 }
@@ -508,6 +519,7 @@ function applyLessonFont() {
   if (stored >= 17 && stored <= 26) lessonFontSize = stored;
   const copy = $('#lessonContent .lesson-copy');
   if (copy) copy.style.fontSize = `${lessonFontSize}px`;
+  const fr = $('#fontRange'); if (fr) { fr.value = lessonFontSize; $('#fontOut').textContent = lessonFontSize; }
 }
 
 init();
