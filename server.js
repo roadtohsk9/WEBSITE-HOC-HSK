@@ -12,6 +12,7 @@ import { Pool } from 'pg';
 import connectPgSimple from 'connect-pg-simple';
 import { createClient } from '@supabase/supabase-js';
 import { sanitizeLessonContent } from './lib/lesson-content.js';
+import { parseTimeline, sanitizeGoals, defaultGoals, buildSummary, collectMistakes, sanitizeWordQuery, buildShadowingPrompt, buildWordPrompt, scoreDictation, gradeAnswers, dayKey, WORD_STATUSES } from './lib/learning.js';
 
 dotenv.config();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -256,7 +257,15 @@ function emptyDb() {
     progress: {},
     quizResults: [],
     speakingResults: [],
-    lessonAnnotations: []
+    lessonAnnotations: [],
+    studyGoals: {},
+    studyEvents: [],
+    vocabWords: [],
+    studyNotes: [],
+    shadowingResults: [],
+    dictationCategories: [],
+    dictationClips: [],
+    dictationResults: []
   };
 }
 let db = databaseUrl
@@ -264,6 +273,8 @@ let db = databaseUrl
   : (fs.existsSync(DB_FILE) ? JSON.parse(fs.readFileSync(DB_FILE, 'utf8')) : seedDb());
 db.quizResults ||= [];
 db.lessonAnnotations ||= [];
+for (const key of ['studyEvents','vocabWords','studyNotes','shadowingResults','dictationCategories','dictationClips','dictationResults']) db[key] ||= [];
+db.studyGoals ||= {};
 const ALL_COURSES = ['hsk3','hsk4','hsk5','hsk6'];
 function cleanAccess(list) { const values = Array.isArray(list) ? list : []; return ALL_COURSES.filter(course => values.includes(course)); }
 function accessOf(sessionUser) { if (!sessionUser) return []; if (sessionUser.role === 'admin') return [...ALL_COURSES]; const dbUser = db.users.find(u => u.id === sessionUser.id); if (!dbUser || dbUser.role !== 'student') return []; return cleanAccess(dbUser.access); }
@@ -365,6 +376,53 @@ async function persistPostgresState() {
       [row.id,row.userId,row.lessonId,row.annotation_type,row.selected_text,row.start_offset,row.end_offset,
         row.prefix_context||'',row.suffix_context||'',row.note_text||'',row.color||'#EFFF00',row.created_at,row.updated_at]);
     }, async (c, row) => { await c.query('DELETE FROM lesson_annotations WHERE id=$1',[row.id]); });
+    await syncCollection(client, previous.dictationCategories || [], db.dictationCategories, row => row.id, async (c, row) => {
+      await c.query(`INSERT INTO dictation_categories (id,name,description,sort_order,created_at,updated_at)
+        VALUES ($1,$2,$3,$4,$5,$6)
+        ON CONFLICT (id) DO UPDATE SET name=EXCLUDED.name,description=EXCLUDED.description,sort_order=EXCLUDED.sort_order,updated_at=EXCLUDED.updated_at`,
+      [row.id,row.name,row.description||'',Number(row.sortOrder)||0,row.createdAt,row.updatedAt||row.createdAt]);
+    }, async (c, row) => { await c.query('DELETE FROM dictation_categories WHERE id=$1',[row.id]); });
+    await syncCollection(client, previous.dictationClips || [], db.dictationClips, row => row.id, async (c, row) => {
+      await c.query(`INSERT INTO dictation_clips (id,category_id,title,media_url,media_type,segments,created_at,updated_at)
+        VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7,$8)
+        ON CONFLICT (id) DO UPDATE SET category_id=EXCLUDED.category_id,title=EXCLUDED.title,media_url=EXCLUDED.media_url,
+        media_type=EXCLUDED.media_type,segments=EXCLUDED.segments,updated_at=EXCLUDED.updated_at`,
+      [row.id,row.categoryId,row.title,row.mediaUrl,row.mediaType,JSON.stringify(row.segments||[]),row.createdAt,row.updatedAt||row.createdAt]);
+    }, async (c, row) => { await c.query('DELETE FROM dictation_clips WHERE id=$1',[row.id]); });
+    await syncCollection(client, previous.dictationResults || [], db.dictationResults, row => row.id, async (c, row) => {
+      await c.query(`INSERT INTO dictation_results (id,user_id,clip_id,score,total_segments,details,created_at)
+        VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7) ON CONFLICT (id) DO NOTHING`,
+      [row.id,row.userId,row.clipId,row.score,row.totalSegments,JSON.stringify(row.details||[]),row.createdAt]);
+    }, async (c, row) => { await c.query('DELETE FROM dictation_results WHERE id=$1',[row.id]); });
+    await syncCollection(client, Object.entries(previous.studyGoals || {}).map(([userId,g])=>({userId,...g})), Object.entries(db.studyGoals).map(([userId,g])=>({userId,...g})), row => row.userId, async (c, row) => {
+      await c.query(`INSERT INTO study_goals (user_id,daily_minutes,weekly_lessons,reminder_time,reminder_days,updated_at)
+        VALUES ($1,$2,$3,$4,$5::jsonb,$6)
+        ON CONFLICT (user_id) DO UPDATE SET daily_minutes=EXCLUDED.daily_minutes,weekly_lessons=EXCLUDED.weekly_lessons,
+        reminder_time=EXCLUDED.reminder_time,reminder_days=EXCLUDED.reminder_days,updated_at=EXCLUDED.updated_at`,
+      [row.userId,row.dailyMinutes,row.weeklyLessons,row.reminderTime||'',JSON.stringify(row.reminderDays||[]),row.updatedAt||new Date().toISOString()]);
+    }, async (c, row) => { await c.query('DELETE FROM study_goals WHERE user_id=$1',[row.userId]); });
+    await syncCollection(client, previous.studyEvents || [], db.studyEvents, row => row.id, async (c, row) => {
+      await c.query(`INSERT INTO study_events (id,user_id,event_type,day,minutes,lesson_id,score,details,created_at,updated_at)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9,$9)
+        ON CONFLICT (id) DO UPDATE SET minutes=EXCLUDED.minutes,score=EXCLUDED.score,details=EXCLUDED.details,updated_at=EXCLUDED.updated_at`,
+      [row.id,row.userId,row.type,row.day,row.minutes||0,row.lessonId||null,row.score??null,JSON.stringify(row.details||{}),row.createdAt]);
+    }, async (c, row) => { await c.query('DELETE FROM study_events WHERE id=$1',[row.id]); });
+    await syncCollection(client, previous.vocabWords || [], db.vocabWords, row => row.id, async (c, row) => {
+      await c.query(`INSERT INTO vocab_words (id,user_id,hanzi,pinyin,meaning,example,lesson_id,status,created_at,updated_at)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+        ON CONFLICT (id) DO UPDATE SET status=EXCLUDED.status,pinyin=EXCLUDED.pinyin,meaning=EXCLUDED.meaning,example=EXCLUDED.example,updated_at=EXCLUDED.updated_at`,
+      [row.id,row.userId,row.hanzi,row.pinyin||'',row.meaning||'',row.example||'',row.lessonId||null,row.status||'learning',row.createdAt,row.updatedAt||row.createdAt]);
+    }, async (c, row) => { await c.query('DELETE FROM vocab_words WHERE id=$1',[row.id]); });
+    await syncCollection(client, previous.studyNotes || [], db.studyNotes, row => row.id, async (c, row) => {
+      await c.query(`INSERT INTO study_notes (id,user_id,lesson_id,body,created_at,updated_at)
+        VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (id) DO UPDATE SET body=EXCLUDED.body,updated_at=EXCLUDED.updated_at`,
+      [row.id,row.userId,row.lessonId||null,row.body,row.createdAt,row.updatedAt||row.createdAt]);
+    }, async (c, row) => { await c.query('DELETE FROM study_notes WHERE id=$1',[row.id]); });
+    await syncCollection(client, previous.shadowingResults || [], db.shadowingResults, row => row.id, async (c, row) => {
+      await c.query(`INSERT INTO shadowing_results (id,user_id,lesson_id,sentence,score,feedback,created_at)
+        VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7) ON CONFLICT (id) DO NOTHING`,
+      [row.id,row.userId,row.lessonId||null,row.sentence,row.score,JSON.stringify(row.feedback||{}),row.createdAt]);
+    }, async (c, row) => { await c.query('DELETE FROM shadowing_results WHERE id=$1',[row.id]); });
     await client.query('COMMIT');
     persistedSnapshot = cloneState(db);
   } catch (error) {
@@ -484,6 +542,24 @@ async function loadPostgresState() {
   state.quizResults=quizResults.rows.map(row=>({id:row.id,userId:row.user_id,lessonId:row.lesson_id,score:row.score,correctCount:row.correct_count,totalCount:row.total_count,answers:row.answers||[],createdAt:row.created_at}));
   state.speakingResults=speakingResults.rows.map(row=>({id:row.id,userId:row.user_id,username:row.username,taskId:row.task_id,level:row.level,transcript:row.transcript,durationMs:row.duration_ms,evaluation:row.evaluation||{},createdAt:row.created_at}));
   state.lessonAnnotations=lessonAnnotations.rows.map(row=>({id:row.id,userId:row.user_id,lessonId:row.lesson_id,annotation_type:row.annotation_type,selected_text:row.selected_text,start_offset:row.start_offset,end_offset:row.end_offset,prefix_context:row.prefix_context,suffix_context:row.suffix_context,note_text:row.note_text,color:row.color,created_at:row.created_at,updated_at:row.updated_at}));
+  const [dCats, dClips, dResults, goalRows, events, vocab, notes, shadow] = await Promise.all([
+    pgPool.query('SELECT * FROM dictation_categories ORDER BY sort_order'),
+    pgPool.query('SELECT * FROM dictation_clips ORDER BY created_at'),
+    pgPool.query('SELECT * FROM dictation_results ORDER BY created_at'),
+    pgPool.query('SELECT * FROM study_goals'),
+    pgPool.query('SELECT * FROM study_events ORDER BY created_at'),
+    pgPool.query('SELECT * FROM vocab_words ORDER BY created_at'),
+    pgPool.query('SELECT * FROM study_notes ORDER BY created_at'),
+    pgPool.query('SELECT * FROM shadowing_results ORDER BY created_at')
+  ]);
+  state.dictationCategories=dCats.rows.map(r=>({id:r.id,name:r.name,description:r.description,sortOrder:r.sort_order,createdAt:r.created_at,updatedAt:r.updated_at}));
+  state.dictationClips=dClips.rows.map(r=>({id:r.id,categoryId:r.category_id,title:r.title,mediaUrl:r.media_url,mediaType:r.media_type,segments:r.segments||[],createdAt:r.created_at,updatedAt:r.updated_at}));
+  state.dictationResults=dResults.rows.map(r=>({id:r.id,userId:r.user_id,clipId:r.clip_id,score:r.score,totalSegments:r.total_segments,details:r.details||[],createdAt:r.created_at}));
+  for(const r of goalRows.rows){state.studyGoals[r.user_id]={dailyMinutes:r.daily_minutes,weeklyLessons:r.weekly_lessons,reminderTime:r.reminder_time,reminderDays:r.reminder_days||[],updatedAt:r.updated_at};}
+  state.studyEvents=events.rows.map(r=>({id:r.id,userId:r.user_id,type:r.event_type,day:r.day,minutes:r.minutes,lessonId:r.lesson_id,score:r.score,details:r.details||{},createdAt:r.created_at}));
+  state.vocabWords=vocab.rows.map(r=>({id:r.id,userId:r.user_id,hanzi:r.hanzi,pinyin:r.pinyin,meaning:r.meaning,example:r.example,lessonId:r.lesson_id,status:r.status,createdAt:r.created_at,updatedAt:r.updated_at}));
+  state.studyNotes=notes.rows.map(r=>({id:r.id,userId:r.user_id,lessonId:r.lesson_id,body:r.body,createdAt:r.created_at,updatedAt:r.updated_at}));
+  state.shadowingResults=shadow.rows.map(r=>({id:r.id,userId:r.user_id,lessonId:r.lesson_id,sentence:r.sentence,score:r.score,feedback:r.feedback||{},createdAt:r.created_at}));
   db=state;
   persistedSnapshot=cloneState(state);
 }
@@ -634,11 +710,17 @@ app.post('/api/progress', requireLogin, async (req, res, next) => {
   };
   const quizResult=quizSubmission?{id:makeId('quiz'),userId:req.session.user.id,lessonId,score,correctCount,totalCount,answers:answerRecord,createdAt:timestamp}:null;
   if(quizResult)db.quizResults.push(quizResult);
+  const learningEvents=[];
+  const eventDay=dayKey(),eventUser=req.session.user.id;
+  if(quizSubmission)learningEvents.push({id:makeId('event'),userId:eventUser,type:'quiz',day:eventDay,minutes:0,lessonId,score,details:{correctCount,totalCount},createdAt:timestamp});
+  if(status==='completed'&&!(previousProgress&&previousProgress.status==='completed'))learningEvents.push({id:makeId('event'),userId:eventUser,type:'lesson',day:eventDay,minutes:0,lessonId,score:null,details:{},createdAt:timestamp});
+  db.studyEvents.push(...learningEvents);
   try{await saveDb();res.json({ progress: db.progress[req.session.user.id][lessonId],quizResult:quizSubmission?{score,correctCount,totalCount,answers:answerRecord}:undefined });}
   catch(error){
     if(hadPrevious)db.progress[req.session.user.id][lessonId]=previousProgress;
     else delete db.progress[req.session.user.id][lessonId];
     if(quizResult)db.quizResults=db.quizResults.filter(item=>item.id!==quizResult.id);
+    db.studyEvents=db.studyEvents.filter(item=>!learningEvents.includes(item));
     next(error);
   }
 });
@@ -721,8 +803,9 @@ app.delete('/api/admin/users/:id', requireLogin, requireAdmin, async (req, res, 
   db.lessonAnnotations=db.lessonAnnotations.filter(item=>item.userId!==target.id);
   db.quizResults=db.quizResults.filter(item=>item.userId!==target.id);
   db.speakingResults=db.speakingResults.filter(item=>item.userId!==target.id);
+  const learningSnap=removeUserLearningData(target.id);
   try{await saveDb();res.json({ ok: true });}
-  catch(error){db.users=previous.users;db.progress=previous.progress;db.lessonAnnotations=previous.annotations;db.quizResults=previous.quizzes;db.speakingResults=previous.speaking;next(error);}
+  catch(error){db.users=previous.users;db.progress=previous.progress;db.lessonAnnotations=previous.annotations;db.quizResults=previous.quizzes;db.speakingResults=previous.speaking;restoreLearningData(learningSnap);next(error);}
 });
 
 const storage = multer.diskStorage({
@@ -730,7 +813,7 @@ const storage = multer.diskStorage({
   filename: (_req, file, cb) => cb(null, `${Date.now()}-${crypto.randomBytes(4).toString('hex')}${path.extname(file.originalname).toLowerCase().slice(0, 10)}`)
 });
 const upload = multer({ storage: isProduction ? multer.memoryStorage() : storage, limits: { fileSize: 25 * 1024 * 1024 }, fileFilter: (_req, file, cb) => {
-  const ok = /^(audio\/(mpeg|mp3|wav|ogg|webm|mp4|aac|x-m4a)|image\/(png|jpeg|jpg|webp|gif))$/.test(file.mimetype);
+  const ok = /^(audio\/(mpeg|mp3|wav|ogg|webm|mp4|aac|x-m4a)|video\/(mp4|webm)|image\/(png|jpeg|jpg|webp|gif))$/.test(file.mimetype);
   const error=ok?null:Object.assign(new Error('Chỉ nhận tệp audio hoặc hình ảnh phổ biến.'),{status:415});
   cb(error, ok);
 } });
@@ -888,6 +971,402 @@ app.post('/api/hskk/evaluate', requireLogin, memoryUpload.single('audio'), async
 app.get('/api/hskk/results', requireLogin, (req, res) => {
   const results = db.speakingResults.filter(r => req.session.user.role === 'admin' || r.userId === req.session.user.id).map(r => ({ ...r, userId: undefined }));
   res.json({ results });
+});
+
+// ======================================
+// CHẾ ĐỘ HỌC TẬP: mục tiêu, thời gian, từ cần học, ghi chú, lỗi sai, luyện đề, chính tả, shadowing, AI
+// ======================================
+const LEARNING_USER_COLLECTIONS = ['studyEvents', 'vocabWords', 'studyNotes', 'shadowingResults', 'dictationResults'];
+const MAX_DAILY_TIME_MINUTES = 720;
+
+function httpError(status, message) { return Object.assign(new Error(message), { status }); }
+function timestampOf(value) { const t = new Date(value).getTime(); return Number.isFinite(t) ? t : 0; }
+function clampScore(value) { return Math.max(0, Math.min(100, Math.round(Number(value) || 0))); }
+function shuffled(list) {
+  const copy = [...list];
+  for (let i = copy.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); [copy[i], copy[j]] = [copy[j], copy[i]]; }
+  return copy;
+}
+function removeUserLearningData(userId) {
+  const snap = { userId, goals: db.studyGoals[userId], collections: {} };
+  for (const key of LEARNING_USER_COLLECTIONS) {
+    snap.collections[key] = db[key];
+    db[key] = db[key].filter(item => item.userId !== userId);
+  }
+  delete db.studyGoals[userId];
+  return snap;
+}
+function restoreLearningData(snap) {
+  for (const key of LEARNING_USER_COLLECTIONS) db[key] = snap.collections[key];
+  if (snap.goals) db.studyGoals[snap.userId] = snap.goals;
+}
+
+// Câu hỏi trắc nghiệm mà học viên được phép luyện (chỉ các bài đã mở quyền).
+function examPool(user, courseId = '') {
+  return db.lessons
+    .filter(lesson => canAccessLesson(user, lesson) && (!courseId || lesson.courseId === courseId))
+    .flatMap(lesson => (lesson.quiz || []).map((q, index) => ({
+      key: `${lesson.id}::${index}`, lessonId: lesson.id, lessonTitle: lesson.title,
+      question: q.question, options: Array.isArray(q.options) ? q.options : [],
+      answer: Number(q.answer), explanation: String(q.explanation || '')
+    })))
+    .filter(q => q.options.length >= 2);
+}
+
+// ---------- Gemini ----------
+const aiCallCounts = new Map();
+function enforceAiQuota(userId, limitPerHour) {
+  const hour = Math.floor(Date.now() / 3600000);
+  const key = `${userId}:${hour}`;
+  for (const existing of aiCallCounts.keys()) if (!existing.endsWith(`:${hour}`)) aiCallCounts.delete(existing);
+  const used = (aiCallCounts.get(key) || 0) + 1;
+  if (used > limitPerHour) throw httpError(429, 'Bạn đã dùng hết lượt AI trong giờ này. Vui lòng thử lại sau.');
+  aiCallCounts.set(key, used);
+}
+async function callGemini(parts, { json = true, temperature = 0.3 } = {}) {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) throw httpError(503, 'Chưa cấu hình GEMINI_API_KEY trên máy chủ.');
+  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+  let response;
+  try {
+    response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+      body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { temperature, ...(json ? { responseMimeType: 'application/json' } : {}) } }),
+      signal: AbortSignal.timeout(90000)
+    });
+  } catch {
+    throw httpError(502, 'Không kết nối được dịch vụ Gemini.');
+  }
+  if (!response.ok) {
+    console.error('Gemini error:', response.status, (await response.text()).slice(0, 400));
+    throw httpError(502, `Gemini trả về lỗi ${response.status}. Kiểm tra GEMINI_API_KEY hoặc thử lại.`);
+  }
+  const data = await response.json();
+  const text = (data.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
+  if (!json) return text;
+  try { return JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/g, '')); }
+  catch { throw httpError(502, 'AI trả về định dạng không hợp lệ. Hãy thử lại.'); }
+}
+
+// ---------- Tổng quan, mục tiêu, thời gian ----------
+app.get('/api/study/summary', requireLogin, (req, res) => {
+  const user = req.session.user;
+  const events = db.studyEvents.filter(e => e.userId === user.id);
+  const goals = db.studyGoals[user.id] || defaultGoals();
+  const lessonsById = new Map(db.lessons.filter(l => canAccessLesson(user, l)).map(l => [l.id, l]));
+  const quizResults = db.quizResults.filter(r => r.userId === user.id && lessonsById.has(r.lessonId));
+  const examEvents = events.filter(e => e.type === 'exam');
+  res.json({
+    goals,
+    summary: buildSummary({ events, goals }),
+    words: db.vocabWords.filter(w => w.userId === user.id).sort((a, b) => timestampOf(b.createdAt) - timestampOf(a.createdAt)),
+    notes: db.studyNotes.filter(n => n.userId === user.id).sort((a, b) => timestampOf(b.createdAt) - timestampOf(a.createdAt)).slice(0, 50),
+    mistakes: collectMistakes({ quizResults, examEvents, lessonsById }).slice(0, 40)
+  });
+});
+
+app.put('/api/study/goals', requireLogin, async (req, res, next) => {
+  let goals;
+  try { goals = sanitizeGoals(req.body || {}); } catch (error) { return res.status(error.status || 400).json({ error: error.message }); }
+  const userId = req.session.user.id;
+  const previous = db.studyGoals[userId];
+  db.studyGoals[userId] = { ...goals, updatedAt: new Date().toISOString() };
+  try { await saveDb(); res.json({ goals: db.studyGoals[userId] }); }
+  catch (error) { if (previous) db.studyGoals[userId] = previous; else delete db.studyGoals[userId]; next(error); }
+});
+
+app.post('/api/study/time', requireLogin, async (req, res, next) => {
+  const requested = Number(req.body?.minutes);
+  if (!Number.isInteger(requested) || requested < 1 || requested > 15) return res.status(400).json({ error: 'Số phút học không hợp lệ.' });
+  const userId = req.session.user.id, day = dayKey(), now = new Date().toISOString();
+  let row = db.studyEvents.find(e => e.userId === userId && e.day === day && e.type === 'time');
+  const created = !row;
+  const before = row ? row.minutes : 0;
+  const minutes = Math.min(requested, MAX_DAILY_TIME_MINUTES - before);
+  if (minutes <= 0) return res.json({ minutesToday: before });
+  if (row) row.minutes += minutes;
+  else { row = { id: makeId('event'), userId, type: 'time', day, minutes, lessonId: null, score: null, details: {}, createdAt: now }; db.studyEvents.push(row); }
+  try { await saveDb(); res.json({ minutesToday: before + minutes }); }
+  catch (error) {
+    if (created) db.studyEvents = db.studyEvents.filter(e => e !== row); else row.minutes = before;
+    next(error);
+  }
+});
+
+// ---------- Từ cần học trong ngày ----------
+app.post('/api/study/words', requireLogin, async (req, res, next) => {
+  const body = req.body || {};
+  const hanzi = String(body.hanzi || '').trim().slice(0, 40);
+  if (!hanzi) return res.status(400).json({ error: 'Thiếu chữ Hán cần thêm.' });
+  const userId = req.session.user.id;
+  const existing = db.vocabWords.find(w => w.userId === userId && w.hanzi === hanzi);
+  if (existing) return res.json({ word: existing, existed: true });
+  const now = new Date().toISOString();
+  const word = {
+    id: makeId('word'), userId, hanzi,
+    pinyin: String(body.pinyin || '').slice(0, 120), meaning: String(body.meaning || '').slice(0, 500),
+    example: String(body.example || '').slice(0, 500), lessonId: body.lessonId ? String(body.lessonId) : null,
+    status: 'learning', createdAt: now, updatedAt: now
+  };
+  db.vocabWords.push(word);
+  try { await saveDb(); res.status(201).json({ word }); }
+  catch (error) { db.vocabWords = db.vocabWords.filter(w => w !== word); next(error); }
+});
+
+app.put('/api/study/words/:id', requireLogin, async (req, res, next) => {
+  const word = db.vocabWords.find(w => w.id === req.params.id && w.userId === req.session.user.id);
+  if (!word) return res.status(404).json({ error: 'Không tìm thấy từ này.' });
+  const status = String(req.body?.status || '');
+  if (!WORD_STATUSES.includes(status)) return res.status(400).json({ error: 'Trạng thái từ không hợp lệ.' });
+  const previous = { status: word.status, updatedAt: word.updatedAt };
+  word.status = status; word.updatedAt = new Date().toISOString();
+  try { await saveDb(); res.json({ word }); }
+  catch (error) { Object.assign(word, previous); next(error); }
+});
+
+app.delete('/api/study/words/:id', requireLogin, async (req, res, next) => {
+  const index = db.vocabWords.findIndex(w => w.id === req.params.id && w.userId === req.session.user.id);
+  if (index < 0) return res.status(404).json({ error: 'Không tìm thấy từ này.' });
+  const [removed] = db.vocabWords.splice(index, 1);
+  try { await saveDb(); res.json({ ok: true }); }
+  catch (error) { db.vocabWords.splice(index, 0, removed); next(error); }
+});
+
+// ---------- Ghi chú nhanh ----------
+app.post('/api/study/notes', requireLogin, async (req, res, next) => {
+  const body = String(req.body?.body || '').trim();
+  if (!body || body.length > 4000) return res.status(400).json({ error: 'Ghi chú cần có từ 1 đến 4000 ký tự.' });
+  const now = new Date().toISOString();
+  const note = { id: makeId('note'), userId: req.session.user.id, lessonId: req.body?.lessonId ? String(req.body.lessonId) : null, body, createdAt: now, updatedAt: now };
+  db.studyNotes.push(note);
+  try { await saveDb(); res.status(201).json({ note }); }
+  catch (error) { db.studyNotes = db.studyNotes.filter(n => n !== note); next(error); }
+});
+
+app.delete('/api/study/notes/:id', requireLogin, async (req, res, next) => {
+  const index = db.studyNotes.findIndex(n => n.id === req.params.id && n.userId === req.session.user.id);
+  if (index < 0) return res.status(404).json({ error: 'Không tìm thấy ghi chú.' });
+  const [removed] = db.studyNotes.splice(index, 1);
+  try { await saveDb(); res.json({ ok: true }); }
+  catch (error) { db.studyNotes.splice(index, 0, removed); next(error); }
+});
+
+// ---------- Luyện đề ----------
+app.get('/api/exam/questions', requireLogin, (req, res) => {
+  const courseId = String(req.query.courseId || '');
+  const count = Math.min(30, Math.max(3, Number(req.query.count) || 10));
+  const pool = examPool(req.session.user, courseId);
+  if (pool.length < 3) return res.status(400).json({ error: 'Chưa đủ câu hỏi để tạo đề ở cấp độ này.' });
+  const questions = shuffled(pool).slice(0, count).map(({ answer, explanation, ...q }) => q);
+  res.json({ questions });
+});
+
+app.post('/api/exam/submit', requireLogin, async (req, res, next) => {
+  const user = req.session.user;
+  const pool = new Map(examPool(user).map(q => [q.key, q]));
+  const submitted = Array.isArray(req.body?.items) ? req.body.items : [];
+  if (!submitted.length || submitted.length > 30) return res.status(400).json({ error: 'Bài luyện đề không hợp lệ.' });
+  const seen = new Set();
+  const items = [];
+  for (const entry of submitted) {
+    const key = String(entry?.key || '');
+    const question = pool.get(key);
+    if (!question || seen.has(key)) return res.status(400).json({ error: 'Đề luyện không hợp lệ hoặc đã thay đổi. Vui lòng tạo đề mới.' });
+    seen.add(key);
+    items.push({ key, selected: Number.isInteger(Number(entry.selected)) ? Number(entry.selected) : -1 });
+  }
+  const graded = gradeAnswers(items.map(i => ({ key: i.key, answer: pool.get(i.key).answer })), items);
+  const details = graded.items.map(item => {
+    const q = pool.get(item.key);
+    return {
+      key: item.key, lessonId: q.lessonId, lessonTitle: q.lessonTitle, question: q.question, correct: item.correct,
+      yourAnswer: item.selected >= 0 ? q.options[item.selected] ?? '—' : 'Chưa chọn',
+      correctAnswer: q.options[q.answer] ?? '', explanation: q.explanation
+    };
+  });
+  const wrong = details.filter(d => !d.correct).map(({ key, correct, ...rest }) => rest);
+  const now = new Date().toISOString();
+  const event = { id: makeId('event'), userId: user.id, type: 'exam', day: dayKey(), minutes: 0, lessonId: null, score: graded.score, details: { total: graded.total, correctCount: graded.correctCount, wrong }, createdAt: now };
+  db.studyEvents.push(event);
+  try { await saveDb(); res.json({ score: graded.score, correctCount: graded.correctCount, total: graded.total, items: details }); }
+  catch (error) { db.studyEvents = db.studyEvents.filter(e => e !== event); next(error); }
+});
+
+// ---------- Nghe chép chính tả ----------
+function dictationCategoryView(category) {
+  const clips = db.dictationClips.filter(c => c.categoryId === category.id);
+  return { id: category.id, name: category.name, description: category.description, sortOrder: category.sortOrder, clipCount: clips.length };
+}
+function clipMeta(clip) {
+  return {
+    id: clip.id, categoryId: clip.categoryId, title: clip.title, mediaUrl: clip.mediaUrl, mediaType: clip.mediaType,
+    segmentCount: clip.segments.length, duration: clip.segments.length ? clip.segments[clip.segments.length - 1].end : 0
+  };
+}
+
+app.get('/api/dictation/categories', requireLogin, (_req, res) => {
+  const categories = db.dictationCategories.slice().sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name)).map(dictationCategoryView);
+  res.json({ categories });
+});
+
+app.get('/api/dictation/categories/:id/clips', requireLogin, (req, res) => {
+  if (!db.dictationCategories.some(c => c.id === req.params.id)) return res.status(404).json({ error: 'Không tìm thấy chủ đề.' });
+  res.json({ clips: db.dictationClips.filter(c => c.categoryId === req.params.id).map(clipMeta) });
+});
+
+// Học viên chỉ nhận mốc thời gian; nội dung từng đoạn tải riêng khi bấm "Xem transcript".
+app.get('/api/dictation/clips/:id', requireLogin, (req, res) => {
+  const clip = db.dictationClips.find(c => c.id === req.params.id);
+  if (!clip) return res.status(404).json({ error: 'Không tìm thấy clip.' });
+  res.json({ clip: { ...clipMeta(clip), segments: clip.segments.map((s, index) => ({ index, start: s.start, end: s.end })) } });
+});
+
+app.get('/api/dictation/clips/:id/segments/:index', requireLogin, (req, res) => {
+  const clip = db.dictationClips.find(c => c.id === req.params.id);
+  const segment = clip?.segments[Number(req.params.index)];
+  if (!segment) return res.status(404).json({ error: 'Không tìm thấy đoạn này.' });
+  res.json({ text: segment.text });
+});
+
+app.post('/api/dictation/clips/:id/results', requireLogin, async (req, res, next) => {
+  const clip = db.dictationClips.find(c => c.id === req.params.id);
+  if (!clip) return res.status(404).json({ error: 'Không tìm thấy clip.' });
+  const typed = Array.isArray(req.body?.typed) ? req.body.typed.slice(0, clip.segments.length) : [];
+  const revealed = Array.isArray(req.body?.revealed) ? req.body.revealed.filter(i => Number.isInteger(i)) : [];
+  const expected = clip.segments.map(s => s.text);
+  const graded = scoreDictation(expected, typed);
+  const now = new Date().toISOString();
+  const details = graded.details.map(d => ({ ...d, expected: expected[d.index], revealed: revealed.includes(d.index) }));
+  const result = { id: makeId('dictation'), userId: req.session.user.id, clipId: clip.id, score: graded.score, totalSegments: expected.length, details, createdAt: now };
+  const event = { id: makeId('event'), userId: req.session.user.id, type: 'dictation', day: dayKey(), minutes: 0, lessonId: null, score: graded.score, details: { clipId: clip.id }, createdAt: now };
+  db.dictationResults.push(result); db.studyEvents.push(event);
+  try { await saveDb(); res.status(201).json({ score: graded.score, details }); }
+  catch (error) { db.dictationResults = db.dictationResults.filter(r => r !== result); db.studyEvents = db.studyEvents.filter(e => e !== event); next(error); }
+});
+
+// Quản trị chính tả
+function parseClipBody(body) {
+  const title = String(body.title || '').trim();
+  const categoryId = String(body.categoryId || '');
+  const mediaUrl = String(body.mediaUrl || '').trim();
+  const mediaType = body.mediaType === 'audio' ? 'audio' : 'video';
+  if (!title) throw httpError(400, 'Tiêu đề clip không được để trống.');
+  if (!db.dictationCategories.some(c => c.id === categoryId)) throw httpError(400, 'Chủ đề không hợp lệ.');
+  if (!/^https?:\/\//.test(mediaUrl) && !mediaUrl.startsWith('/uploads/')) throw httpError(400, 'Cần đường dẫn video/audio (tải lên hoặc dán URL).');
+  const { segments, errors } = parseTimeline(body.timeline);
+  if (errors.length) throw httpError(400, errors.slice(0, 5).join(' '));
+  if (!segments.length) throw httpError(400, 'Timeline cần ít nhất 1 đoạn.');
+  return { categoryId, title, mediaUrl, mediaType, segments };
+}
+
+app.get('/api/admin/dictation', requireLogin, requireAdmin, (_req, res) => {
+  res.json({
+    categories: db.dictationCategories.slice().sort((a, b) => a.sortOrder - b.sortOrder).map(dictationCategoryView),
+    clips: db.dictationClips.map(c => ({ ...clipMeta(c), timeline: c.segments.map(s => `${formatClock(s.start)} --> ${formatClock(s.end)} | ${s.text}`).join('\n') }))
+  });
+});
+
+function formatClock(sec) {
+  const ms = Math.round(sec * 1000);
+  const m = Math.floor(ms / 60000), s = Math.floor((ms % 60000) / 1000), r = ms % 1000;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(r).padStart(3, '0')}`;
+}
+
+app.post('/api/admin/dictation/categories', requireLogin, requireAdmin, async (req, res, next) => {
+  const name = String(req.body?.name || '').trim().slice(0, 120);
+  if (!name) return res.status(400).json({ error: 'Tên chủ đề không được để trống.' });
+  const now = new Date().toISOString();
+  const category = { id: makeId('dcat'), name, description: String(req.body?.description || '').slice(0, 500), sortOrder: Number(req.body?.sortOrder) || 0, createdAt: now, updatedAt: now };
+  db.dictationCategories.push(category);
+  try { await saveDb(); res.status(201).json({ category: dictationCategoryView(category) }); }
+  catch (error) { db.dictationCategories = db.dictationCategories.filter(c => c !== category); next(error); }
+});
+
+app.put('/api/admin/dictation/categories/:id', requireLogin, requireAdmin, async (req, res, next) => {
+  const category = db.dictationCategories.find(c => c.id === req.params.id);
+  if (!category) return res.status(404).json({ error: 'Không tìm thấy chủ đề.' });
+  const name = String(req.body?.name || '').trim().slice(0, 120);
+  if (!name) return res.status(400).json({ error: 'Tên chủ đề không được để trống.' });
+  const previous = { ...category };
+  Object.assign(category, { name, description: String(req.body?.description || '').slice(0, 500), sortOrder: Number(req.body?.sortOrder) || 0, updatedAt: new Date().toISOString() });
+  try { await saveDb(); res.json({ category: dictationCategoryView(category) }); }
+  catch (error) { Object.assign(category, previous); next(error); }
+});
+
+app.delete('/api/admin/dictation/categories/:id', requireLogin, requireAdmin, async (req, res, next) => {
+  const category = db.dictationCategories.find(c => c.id === req.params.id);
+  if (!category) return res.status(404).json({ error: 'Không tìm thấy chủ đề.' });
+  const old = { categories: db.dictationCategories, clips: db.dictationClips, results: db.dictationResults };
+  const removedClipIds = new Set(db.dictationClips.filter(c => c.categoryId === category.id).map(c => c.id));
+  db.dictationCategories = db.dictationCategories.filter(c => c !== category);
+  db.dictationClips = db.dictationClips.filter(c => !removedClipIds.has(c.id));
+  db.dictationResults = db.dictationResults.filter(r => !removedClipIds.has(r.clipId));
+  try { await saveDb(); res.json({ ok: true }); }
+  catch (error) { Object.assign(db, { dictationCategories: old.categories, dictationClips: old.clips, dictationResults: old.results }); next(error); }
+});
+
+app.post('/api/admin/dictation/clips', requireLogin, requireAdmin, async (req, res, next) => {
+  let fields;
+  try { fields = parseClipBody(req.body || {}); } catch (error) { return res.status(error.status || 400).json({ error: error.message }); }
+  const now = new Date().toISOString();
+  const clip = { id: makeId('dclip'), ...fields, createdAt: now, updatedAt: now };
+  db.dictationClips.push(clip);
+  try { await saveDb(); res.status(201).json({ clip: clipMeta(clip) }); }
+  catch (error) { db.dictationClips = db.dictationClips.filter(c => c !== clip); next(error); }
+});
+
+app.put('/api/admin/dictation/clips/:id', requireLogin, requireAdmin, async (req, res, next) => {
+  const clip = db.dictationClips.find(c => c.id === req.params.id);
+  if (!clip) return res.status(404).json({ error: 'Không tìm thấy clip.' });
+  let fields;
+  try { fields = parseClipBody(req.body || {}); } catch (error) { return res.status(error.status || 400).json({ error: error.message }); }
+  const previous = { ...clip };
+  Object.assign(clip, fields, { updatedAt: new Date().toISOString() });
+  try { await saveDb(); res.json({ clip: clipMeta(clip) }); }
+  catch (error) { Object.assign(clip, previous); next(error); }
+});
+
+app.delete('/api/admin/dictation/clips/:id', requireLogin, requireAdmin, async (req, res, next) => {
+  const index = db.dictationClips.findIndex(c => c.id === req.params.id);
+  if (index < 0) return res.status(404).json({ error: 'Không tìm thấy clip.' });
+  const oldClips = db.dictationClips, oldResults = db.dictationResults;
+  db.dictationClips = db.dictationClips.filter(c => c.id !== req.params.id);
+  db.dictationResults = db.dictationResults.filter(r => r.clipId !== req.params.id);
+  try { await saveDb(); res.json({ ok: true }); }
+  catch (error) { db.dictationClips = oldClips; db.dictationResults = oldResults; next(error); }
+});
+
+// ---------- Shadowing: Gemini nghe và nhận xét accent ----------
+app.post('/api/shadowing/evaluate', requireLogin, memoryUpload.single('audio'), async (req, res, next) => {
+  try {
+    if (!req.file) throw httpError(400, 'Chưa có bản ghi âm.');
+    const sentence = String(req.body?.text || '').trim().slice(0, 300);
+    if (!sentence || !/[\u4e00-\u9fff]/.test(sentence)) throw httpError(400, 'Thiếu câu tiếng Trung để chấm.');
+    const userId = req.session.user.id;
+    enforceAiQuota(userId, 40);
+    const feedback = await callGemini([
+      { inline_data: { mime_type: 'audio/wav', data: req.file.buffer.toString('base64') } },
+      { text: buildShadowingPrompt(sentence) }
+    ]);
+    const now = new Date().toISOString();
+    const score = clampScore(feedback.overall);
+    const record = { id: makeId('shadow'), userId, lessonId: req.body?.lessonId ? String(req.body.lessonId) : null, sentence, score, feedback, createdAt: now };
+    const event = { id: makeId('event'), userId, type: 'shadowing', day: dayKey(), minutes: 0, lessonId: record.lessonId, score, details: {}, createdAt: now };
+    db.shadowingResults.push(record); db.studyEvents.push(event);
+    try { await saveDb(); res.status(201).json({ result: record }); }
+    catch (error) { db.shadowingResults = db.shadowingResults.filter(r => r !== record); db.studyEvents = db.studyEvents.filter(e => e !== event); throw error; }
+  } catch (error) { next(error); }
+});
+
+// ---------- Tra từ bằng AI ----------
+app.post('/api/ai/word', requireLogin, async (req, res, next) => {
+  try {
+    const hanzi = sanitizeWordQuery(req.body?.hanzi);
+    enforceAiQuota(req.session.user.id, 60);
+    const info = await callGemini([{ text: buildWordPrompt(hanzi) }]);
+    res.json({ word: info });
+  } catch (error) { next(error); }
 });
 
 app.use((err, _req, res, _next) => {

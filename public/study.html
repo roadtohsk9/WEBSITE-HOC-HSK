@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2456d6">
+<script>try{var __t=localStorage.getItem('rth-theme');if(__t==='light'||__t==='dark')document.documentElement.setAttribute('data-theme',__t)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;600;800&display=swap" rel="stylesheet">
+<title>Chế độ học tập · ROAD TO HSK 9</title>
+<link rel="stylesheet" href="/assets/ui.css">
+<link rel="stylesheet" href="/assets/study.css">
+</head>
+<body class="study-page">
+<header class="topbar">
+  <a class="brand" href="/"><div class="brand-mark">学</div><div class="brand-text"><b>ROAD TO HSK 9</b><small>Chế độ học tập</small></div></a>
+  <nav class="topnav">
+    <a class="nav-link" href="/">Trang chủ</a>
+    <a class="nav-link on" href="/study.html">Học tập</a>
+    <a class="nav-link" href="/dictation.html">Chính tả</a>
+    <a class="nav-link" href="/shadowing.html">Shadowing</a>
+    <a class="nav-link" href="/hskk.html">Luyện nói</a>
+  </nav>
+  <div class="top-tools">
+    <button type="button" class="icon-btn" data-theme-toggle></button>
+    <div class="user-chip"><div class="avatar" id="avatar">H</div><span id="usernameLabel"></span></div>
+    <button type="button" class="icon-btn" id="logoutBtn" title="Đăng xuất"><i data-ico="logout"></i></button>
+  </div>
+</header>
+
+<div class="reminder hidden" id="reminderBanner" role="status">
+  <i data-ico="clock"></i>
+  <span id="reminderText"></span>
+  <button type="button" class="btn btn-ghost btn-sm" id="notifyBtn">Bật thông báo</button>
+  <button type="button" class="icon-btn sm" id="reminderClose" title="Đóng"><i data-ico="x"></i></button>
+</div>
+
+<main class="container page">
+  <section class="card hero rv">
+    <div>
+      <div class="eyebrow">CHẾ ĐỘ HỌC TẬP</div>
+      <h1>Hôm nay của bạn</h1>
+      <p class="sub" id="heroSub">Đang tải tiến độ…</p>
+      <div class="btn-row" style="margin-top:16px">
+        <a class="btn" href="/dictation.html"><i data-ico="headphones"></i>Nghe chép chính tả</a>
+        <a class="btn btn-ghost" href="/shadowing.html"><i data-ico="mic"></i>Shadowing</a>
+        <a class="btn btn-ghost" href="#exam"><i data-ico="list"></i>Làm đề</a>
+      </div>
+    </div>
+    <div class="ring-wrap" aria-hidden="true">
+      <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="52"/><circle class="val" id="dailyRing" cx="60" cy="60" r="52"/></svg>
+      <div class="ring-center"><strong id="dailyPct">0%</strong><small>mục tiêu ngày</small></div>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div class="card stat"><div class="stat-ico"><i data-ico="clock"></i></div><div><strong id="statMinutes">0</strong><span id="statMinutesGoal">phút hôm nay</span></div></div>
+    <div class="card stat"><div class="stat-ico"><i data-ico="book"></i></div><div><strong id="statWeek">0</strong><span id="statWeekGoal">bài tuần này</span></div></div>
+    <div class="card stat"><div class="stat-ico"><i data-ico="flame"></i></div><div><strong id="statStreak">0</strong><span>ngày học liên tiếp</span></div></div>
+  </section>
+
+  <section class="grid-2">
+    <div class="card">
+      <div class="sec-head"><h2>Mục tiêu & nhắc nhở</h2></div>
+      <form id="goalForm" class="goal-form">
+        <div class="form-row">
+          <label class="field"><span>Phút học mỗi ngày</span><input class="input" id="goalMinutes" type="number" min="5" max="240" required></label>
+          <label class="field"><span>Bài học mỗi tuần</span><input class="input" id="goalLessons" type="number" min="1" max="60" required></label>
+        </div>
+        <label class="field"><span>Giờ nhắc học (để trống nếu không cần)</span><input class="input" id="goalTime" type="time"></label>
+        <div class="field"><span>Ngày nhắc</span>
+          <div class="days" id="goalDays">
+            <label><input type="checkbox" value="1"> T2</label><label><input type="checkbox" value="2"> T3</label><label><input type="checkbox" value="3"> T4</label><label><input type="checkbox" value="4"> T5</label><label><input type="checkbox" value="5"> T6</label><label><input type="checkbox" value="6"> T7</label><label><input type="checkbox" value="0"> CN</label>
+          </div>
+        </div>
+        <div class="err" id="goalError" role="alert"></div>
+        <button class="btn" type="submit">Lưu mục tiêu</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="sec-head"><h2>Hoạt động hôm nay</h2></div>
+      <div class="activity" id="activity"></div>
+      <div class="sec-head" style="margin-top:18px"><h2>Ghi chú nhanh</h2></div>
+      <div id="notes" class="list"></div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:14px">
+    <div class="sec-head"><h2>Từ cần học</h2><span class="chip" id="wordCount">0 từ</span></div>
+    <p class="muted hint">Thêm từ từ trợ lý trong bài học bằng nút “Học hôm nay”. Nhấn ✓ khi đã thuộc.</p>
+    <div id="words" class="list" style="margin-top:10px"></div>
+  </section>
+
+  <section class="card" style="margin-top:14px">
+    <div class="sec-head"><h2>Lỗi sai cần xem lại</h2><span class="chip" id="mistakeCount">0</span></div>
+    <div id="mistakes" class="list"></div>
+  </section>
+
+  <section class="card" id="exam" style="margin-top:14px">
+    <div class="sec-head"><h2>Luyện đề</h2><span class="muted">Đề gồm câu hỏi ngẫu nhiên từ các bài bạn đã mở</span></div>
+    <form id="examSetup" class="exam-setup">
+      <label class="field"><span>Cấp độ</span><select class="input" id="examCourse"></select></label>
+      <label class="field"><span>Số câu</span>
+        <select class="input" id="examCount"><option value="5">5 câu</option><option value="10" selected>10 câu</option><option value="20">20 câu</option></select>
+      </label>
+      <button class="btn" type="submit">Tạo đề mới</button>
+    </form>
+    <div id="examArea" style="margin-top:14px"></div>
+  </section>
+</main>
+
+<nav class="mdock" aria-label="Điều hướng">
+  <a href="/"><i data-ico="home"></i><span>Trang chủ</span></a>
+  <a class="on" href="/study.html"><i data-ico="target"></i><span>Học tập</span></a>
+  <a href="/dictation.html"><i data-ico="headphones"></i><span>Chính tả</span></a>
+  <a href="/shadowing.html"><i data-ico="mic"></i><span>Shadowing</span></a>
+</nav>
+
+<script src="/assets/icons.js"></script>
+<script src="/assets/shared.js"></script>
+<script src="/assets/ui-core.js"></script>
+<script src="/assets/study.js"></script>
+</body>
+</html>

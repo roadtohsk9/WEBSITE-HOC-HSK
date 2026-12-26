@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2456d6">
+<script>try{var __t=localStorage.getItem('rth-theme');if(__t==='light'||__t==='dark')document.documentElement.setAttribute('data-theme',__t)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;600;800&display=swap" rel="stylesheet">
+<title>Nghe chép chính tả · ROAD TO HSK 9</title>
+<link rel="stylesheet" href="/assets/ui.css">
+<link rel="stylesheet" href="/assets/study.css">
+</head>
+<body class="study-page">
+<header class="topbar">
+  <a class="brand" href="/"><div class="brand-mark">学</div><div class="brand-text"><b>ROAD TO HSK 9</b><small>Nghe chép chính tả</small></div></a>
+  <nav class="topnav">
+    <a class="nav-link" href="/">Trang chủ</a>
+    <a class="nav-link" href="/study.html">Học tập</a>
+    <a class="nav-link on" href="/dictation.html">Chính tả</a>
+    <a class="nav-link" href="/shadowing.html">Shadowing</a>
+    <a class="nav-link" href="/hskk.html">Luyện nói</a>
+  </nav>
+  <div class="top-tools">
+    <button type="button" class="icon-btn" data-theme-toggle></button>
+    <div class="user-chip"><div class="avatar" id="avatar">H</div><span id="usernameLabel"></span></div>
+    <button type="button" class="icon-btn" id="logoutBtn" title="Đăng xuất"><i data-ico="logout"></i></button>
+  </div>
+</header>
+
+<main class="container page">
+  <section class="card hero rv" style="margin-bottom:14px">
+    <div>
+      <div class="eyebrow">NGHE CHÉP CHÍNH TẢ</div>
+      <h1 style="font-size:clamp(22px,3vw,30px)">Nghe đoạn, gõ lại chữ Hán</h1>
+      <p class="sub">Nghe từng đoạn ngắn trong video, gõ lại đúng nội dung. Không nhớ thì bấm “Xem transcript”, rồi ẩn đi và làm tiếp.</p>
+    </div>
+  </section>
+
+  <section id="viewCats">
+    <div class="sec-head"><h2>Chọn chủ đề</h2></div>
+    <div class="dict-cats" id="catList"></div>
+    <div id="catEmpty" class="empty hidden"><i data-ico="headphones"></i><span>Chưa có chủ đề nào. Quản trị viên sẽ thêm nội dung sớm.</span></div>
+  </section>
+
+  <section id="viewClips" class="hidden">
+    <div class="crumb-row"><button type="button" id="backToCats">Chủ đề</button><span>/</span><span id="catName"></span></div>
+    <div class="list" id="clipList"></div>
+  </section>
+
+  <section id="viewPractice" class="hidden">
+    <div class="crumb-row"><button type="button" id="backToClips">Danh sách clip</button><span>/</span><span id="clipName"></span></div>
+    <div class="dict-layout">
+      <div class="card" style="padding:14px">
+        <div class="media-box" id="mediaBox"></div>
+        <div class="seg-meta">
+          <strong id="segCounter">Đoạn 1/1</strong>
+          <div class="btn-row">
+            <button type="button" class="btn btn-ghost btn-sm" id="playSeg"><i data-ico="play"></i>Nghe đoạn</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="replaySeg"><i data-ico="repeat"></i>Nghe lại</button>
+          </div>
+        </div>
+        <div class="progress-track"><i id="segProgress"></i></div>
+      </div>
+
+      <div class="card" style="padding:16px">
+        <label for="typing" class="field-label">Gõ lại đoạn vừa nghe</label>
+        <textarea id="typing" class="typing" placeholder="Nhập chữ Hán…" spellcheck="false" autocomplete="off"></textarea>
+        <div class="btn-row" style="margin-top:10px">
+          <button type="button" class="btn btn-ghost btn-sm" id="toggleTranscript"><i data-ico="eye"></i><span>Xem transcript</span></button>
+        </div>
+        <div class="transcript-box hidden" id="transcriptBox"></div>
+        <div class="nav-row">
+          <button type="button" class="btn btn-ghost" id="prevSeg">Đoạn trước</button>
+          <button type="button" class="btn" id="nextSeg">Đoạn tiếp theo</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="viewResult" class="hidden">
+    <div class="card" style="padding:18px">
+      <div class="score-hero" style="border:1px solid var(--line)">
+        <div><div class="eyebrow">KẾT QUẢ</div><h3 id="resultScore" style="font-size:22px"></h3><p id="resultNote" class="muted"></p></div>
+      </div>
+      <div class="result-list" id="resultList" style="margin-top:14px"></div>
+      <div class="btn-row" style="margin-top:14px">
+        <button type="button" class="btn" id="retryClip"><i data-ico="repeat"></i>Làm lại clip này</button>
+        <button type="button" class="btn btn-ghost" id="otherClip">Chọn clip khác</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="mdock" aria-label="Điều hướng">
+  <a href="/"><i data-ico="home"></i><span>Trang chủ</span></a>
+  <a href="/study.html"><i data-ico="target"></i><span>Học tập</span></a>
+  <a class="on" href="/dictation.html"><i data-ico="headphones"></i><span>Chính tả</span></a>
+  <a href="/shadowing.html"><i data-ico="mic"></i><span>Shadowing</span></a>
+</nav>
+
+<script src="/assets/icons.js"></script>
+<script src="/assets/shared.js"></script>
+<script src="/assets/ui-core.js"></script>
+<script src="/assets/dictation.js"></script>
+</body>
+</html>

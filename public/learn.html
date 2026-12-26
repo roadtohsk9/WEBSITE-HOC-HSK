@@ -17,7 +17,6 @@
   <div class="auth-art">
     <div class="brand"><div class="brand-mark">学</div><div class="brand-text"><b>ROAD TO HSK 9</b><small data-i18n="app.sub">Không gian học</small></div></div>
     <div><h1 data-i18n="login.artA">Mỗi ngày một bước.</h1><p data-i18n="login.artB" style="margin-top:14px">Học · Nghe · Nói</p></div>
-    <span class="glyph">学</span>
     <div class="foot">LEARN · PRACTICE · SPEAK</div>
   </div>
   <div class="auth-form">
@@ -43,6 +42,7 @@
   <a class="brand" href="/"><div class="brand-mark">学</div><div class="brand-text"><b>ROAD TO HSK 9</b><small data-i18n="app.sub">Không gian học</small></div></a>
   <div class="top-tools">
     <button type="button" class="tool-btn" data-dict-open><i data-ico="search"></i><span data-i18n="nav.dict">Tra từ</span><kbd>/</kbd></button>
+    <button type="button" class="tool-btn" id="assistBtn" aria-expanded="false"><i data-ico="sparkles"></i><span>Trợ lý</span></button>
     <div data-lang-switch></div>
     <button type="button" class="icon-btn" data-theme-toggle></button>
     <div class="user-chip"><div class="avatar" id="avatar">H</div><span id="usernameLabel"></span></div>
@@ -116,6 +116,15 @@
     <button class="btn btn-sm" id="completeBtn" type="button"><i data-ico="check"></i><span data-i18n="learn.complete">Hoàn thành</span></button>
   </div>
 </div>
+<aside class="assist hidden" id="assistPanel" aria-label="Trợ lý học">
+  <div class="assist-head"><h3><i data-ico="sparkles"></i>Trợ lý học</h3><button type="button" class="icon-btn sm" id="assistClose" title="Đóng"><i data-ico="x"></i></button></div>
+  <div class="assist-tabs" role="tablist">
+    <button type="button" class="on" data-atab="dict">Tra từ</button>
+    <button type="button" data-atab="note">Ghi chú</button>
+    <button type="button" data-atab="words">Cần học</button>
+  </div>
+  <div class="assist-body" id="assistBody"></div>
+</aside>
 <audio id="lessonAudio" preload="metadata"></audio>
 </div>
 

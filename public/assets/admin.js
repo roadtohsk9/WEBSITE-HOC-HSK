@@ -148,7 +148,7 @@ function showTab(tab) {
     button.classList.toggle('active', button.dataset.tab === tab);
   });
 
-  ['overview', 'accounts', 'content', 'hskk'].forEach(name => {
+  ['overview', 'accounts', 'content', 'hskk', 'dictation'].forEach(name => {
     const panel = $('#tab-' + name);
 
     if (panel) {
@@ -160,7 +160,8 @@ function showTab(tab) {
     overview: ['Tổng quan', ''],
     accounts: ['Tài khoản', ''],
     content: ['Bài học', ''],
-    hskk: ['Đề HSKK', '']
+    hskk: ['Đề HSKK', ''],
+    dictation: ['Nghe chép chính tả', 'Chủ đề, clip video và timeline']
   };
 
   if (meta[tab]) {
@@ -174,6 +175,8 @@ function showTab(tab) {
         ? 'Chỉnh sửa nội dung học tập'
         : 'Tạo nội dung học tập';
   }
+
+  if (tab === 'dictation' && window.loadDictationAdmin) window.loadDictationAdmin();
 
   if (tab === 'hskk') {
     $('#taskFormTitle').textContent =

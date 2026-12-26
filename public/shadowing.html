@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2456d6">
+<script>try{var __t=localStorage.getItem('rth-theme');if(__t==='light'||__t==='dark')document.documentElement.setAttribute('data-theme',__t)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;600;800&display=swap" rel="stylesheet">
+<title>Shadowing · ROAD TO HSK 9</title>
+<link rel="stylesheet" href="/assets/ui.css">
+<link rel="stylesheet" href="/assets/study.css">
+</head>
+<body class="study-page">
+<header class="topbar">
+  <a class="brand" href="/"><div class="brand-mark">学</div><div class="brand-text"><b>ROAD TO HSK 9</b><small>Shadowing</small></div></a>
+  <nav class="topnav">
+    <a class="nav-link" href="/">Trang chủ</a>
+    <a class="nav-link" href="/study.html">Học tập</a>
+    <a class="nav-link" href="/dictation.html">Chính tả</a>
+    <a class="nav-link on" href="/shadowing.html">Shadowing</a>
+    <a class="nav-link" href="/hskk.html">Luyện nói</a>
+  </nav>
+  <div class="top-tools">
+    <button type="button" class="icon-btn" data-theme-toggle></button>
+    <div class="user-chip"><div class="avatar" id="avatar">H</div><span id="usernameLabel"></span></div>
+    <button type="button" class="icon-btn" id="logoutBtn" title="Đăng xuất"><i data-ico="logout"></i></button>
+  </div>
+</header>
+
+<main class="container page">
+  <section class="card hero rv" style="margin-bottom:14px">
+    <div>
+      <div class="eyebrow">SHADOWING · AI NHẬN XÉT</div>
+      <h1 style="font-size:clamp(22px,3vw,30px)">Nghe, đọc theo, rồi nhận phản hồi</h1>
+      <p class="sub">Chọn một câu trong bài học, nghe mẫu, ghi âm lại giọng bạn. AI sẽ nhận xét thanh điệu, phát âm và accent.</p>
+    </div>
+  </section>
+
+  <section class="grid-2" style="grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr)">
+    <div class="card">
+      <div class="sec-head"><h2>Chọn câu</h2></div>
+      <div class="form-row" style="margin-bottom:12px">
+        <label class="field"><span>Cấp độ</span><select class="input" id="courseSel"></select></label>
+        <label class="field"><span>Bài học</span><select class="input" id="lessonSel"></select></label>
+      </div>
+      <div class="sentence-list" id="sentenceList"></div>
+    </div>
+
+    <div class="card rec-panel">
+      <div class="target" id="targetBox">
+        <div class="eyebrow">CÂU MẪU</div>
+        <div class="zh" id="targetZh">Chọn một câu ở bên trái.</div>
+      </div>
+      <div class="rec-controls">
+        <button type="button" class="btn btn-ghost" id="listenBtn"><i data-ico="volume"></i>Nghe mẫu</button>
+        <button type="button" class="rec-btn" id="recBtn" aria-label="Ghi âm"><i data-ico="mic"></i></button>
+        <span class="rec-status" id="recStatus">Nhấn micro để bắt đầu ghi âm (tối đa 20 giây).</span>
+      </div>
+      <div id="feedback"></div>
+    </div>
+  </section>
+</main>
+
+<nav class="mdock" aria-label="Điều hướng">
+  <a href="/"><i data-ico="home"></i><span>Trang chủ</span></a>
+  <a href="/study.html"><i data-ico="target"></i><span>Học tập</span></a>
+  <a href="/dictation.html"><i data-ico="headphones"></i><span>Chính tả</span></a>
+  <a class="on" href="/shadowing.html"><i data-ico="mic"></i><span>Shadowing</span></a>
+</nav>
+
+<script src="/assets/icons.js"></script>
+<script src="/assets/shared.js"></script>
+<script src="/assets/ui-core.js"></script>
+<script src="/assets/shadowing.js"></script>
+</body>
+</html>

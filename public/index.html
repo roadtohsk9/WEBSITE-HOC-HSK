@@ -11,7 +11,6 @@
 <link rel="stylesheet" href="/assets/ui.css">
 </head>
 <body>
-<div class="bg-mesh" aria-hidden="true"></div>
 
 <!-- Đăng nhập -->
 <section id="loginScreen" class="auth">
@@ -24,7 +23,6 @@
       <h1 data-i18n="login.artA">Mỗi ngày một bước.</h1>
       <p data-i18n="login.artB" style="margin-top:14px">Học · Nghe · Nói</p>
     </div>
-    <span class="glyph">路</span><span class="glyph g2">九</span>
     <div class="foot">LEARN · PRACTICE · SPEAK</div>
   </div>
   <div class="auth-form">
@@ -49,6 +47,9 @@
   <a class="brand" href="/"><div class="brand-mark">学</div><div class="brand-text"><b>ROAD TO HSK 9</b><small data-i18n="app.sub">Không gian học</small></div></a>
   <nav class="topnav">
     <a class="nav-link on" href="/" data-i18n="nav.home">Trang chủ</a>
+    <a class="nav-link" href="/study.html">Học tập</a>
+    <a class="nav-link" href="/dictation.html">Chính tả</a>
+    <a class="nav-link" href="/shadowing.html">Shadowing</a>
     <a class="nav-link" href="/hskk.html" data-i18n="nav.speaking">Luyện nói</a>
   </nav>
   <div class="top-tools">
@@ -84,18 +85,26 @@
   </section>
 
   <section class="quick">
-    <button class="card tile rv spot" id="quickRead" type="button">
+    <button class="card tile rv" id="quickRead" type="button">
       <span class="tile-ico"><i data-ico="book"></i></span>
       <div><b data-i18n="quick.read">Học bài</b><small data-i18n="quick.readSub">Giáo trình & bài tập</small></div>
     </button>
-    <a class="card tile rv spot" href="/hskk.html">
+    <a class="card tile rv" href="/hskk.html">
       <span class="tile-ico"><i data-ico="mic"></i></span>
       <div><b data-i18n="quick.speak">Phòng nói HSKK</b><small data-i18n="quick.speakSub">Nghe, nhắc lại, ghi âm</small></div>
     </a>
-    <button class="card tile rv spot" type="button" data-dict-open>
+    <button class="card tile rv" type="button" data-dict-open>
       <span class="tile-ico"><i data-ico="dict"></i></span>
       <div><b data-i18n="quick.dict">Tra từ</b><small data-i18n="quick.dictSub">Tìm trong từ vựng đã mở</small></div>
     </button>
+      <a class="card tile rv" href="/study.html">
+      <span class="tile-ico"><i data-ico="target"></i></span>
+      <div><b>Học tập</b><small>Tiến độ, mục tiêu, lỗi sai, luyện đề</small></div>
+    </a>
+    <a class="card tile rv" href="/dictation.html">
+      <span class="tile-ico"><i data-ico="headphones"></i></span>
+      <div><b>Nghe chép chính tả</b><small>Nghe từng đoạn video, gõ lại chữ Hán</small></div>
+    </a>
   </section>
 
   <section class="grid-2">
