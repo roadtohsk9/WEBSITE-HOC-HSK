@@ -291,7 +291,14 @@
   function reveal(root) {
     root = root || document;
     if (!root.querySelectorAll) return;
-    root.querySelectorAll('.rv:not(.in)').forEach(function (el) { el.classList.add('in'); });
+    root.querySelectorAll('.rv:not(.in)').forEach(function (el) {
+      if (!io || reduce) { el.classList.add('in'); return; }
+      if (el.dataset.rvSet) return;
+      el.dataset.rvSet = '1';
+      var sib = el.parentElement ? Array.prototype.indexOf.call(el.parentElement.children, el) : 0;
+      el.style.setProperty('--d', Math.min(sib, 10) * 60 + 'ms');
+      io.observe(el);
+    });
   }
   function countUp(el, to, suffix) {
     suffix = suffix || ''; to = Number(to) || 0;
@@ -353,38 +360,27 @@
     var typing = /input|textarea|select/i.test(e.target.tagName) || e.target.isContentEditable;
     if (e.key === '/' && !typing && !open && !e.ctrlKey && !e.metaKey) { e.preventDefault(); openDict(); }
   });
-  /* ---------- Thẻ chúc mừng khi hoàn thành ---------- */
-  function celebrate(opts) {
-    var wrap = document.createElement('div');
-    wrap.className = 'celebrate-overlay';
-    wrap.setAttribute('role', 'presentation');
-    var stats = (opts.stats || []).map(function (s) {
-      return '<div><strong>' + esc(s[1]) + '</strong><span>' + esc(s[0]) + '</span></div>';
-    }).join('');
-    var actions = (opts.actions || []).map(function (a, i) {
-      var cls = i === 0 ? 'btn' : 'btn btn-ghost';
-      return a.href ? '<a class="' + cls + '" href="' + esc(a.href) + '">' + esc(a.label) + '</a>'
-                    : '<button type="button" class="' + cls + '" data-celebrate-action="' + i + '">' + esc(a.label) + '</button>';
-    }).join('');
-    wrap.innerHTML = '<div class="celebrate-card" role="dialog" aria-modal="true" aria-labelledby="celebrateTitle">' +
-      '<div class="celebrate-mark">' + I('check') + '</div>' +
-      '<div class="eyebrow">' + esc(opts.eyebrow || 'Hoàn thành') + '</div>' +
-      '<h2 id="celebrateTitle">' + esc(opts.title || '') + '</h2>' +
-      (opts.message ? '<p class="sub">' + esc(opts.message) + '</p>' : '') +
-      (stats ? '<div class="celebrate-stats">' + stats + '</div>' : '') +
-      '<div class="celebrate-actions">' + actions + '</div></div>';
-    function close() { wrap.remove(); document.removeEventListener('keydown', onKey); }
-    function onKey(e) { if (e.key === 'Escape') close(); }
-    wrap.addEventListener('click', function (e) {
-      if (e.target === wrap) return close();
-      var b = e.target.closest('[data-celebrate-action]');
-      if (b) { var a = (opts.actions || [])[Number(b.getAttribute('data-celebrate-action'))]; close(); if (a && a.onClick) a.onClick(); }
-    });
-    document.addEventListener('keydown', onKey);
-    document.body.appendChild(wrap);
-    var first = wrap.querySelector('.btn'); if (first && first.focus) first.focus();
-    return { close: close };
-  }
+  document.addEventListener('pointerdown', function (e) {
+    if (reduce) return;
+    var b = e.target.closest('.btn,.icon-btn,.seg button,.tile,.tool-btn,.play-button,.skill-tab,.nav-link,.mdock button,.mdock a');
+    if (!b || b.disabled) return;
+    var r = b.getBoundingClientRect(), s = Math.max(r.width, r.height) * 2.2, o = document.createElement('span');
+    o.className = 'ripple';
+    o.style.width = o.style.height = s + 'px';
+    o.style.left = (e.clientX - r.left - s / 2) + 'px';
+    o.style.top = (e.clientY - r.top - s / 2) + 'px';
+    if (getComputedStyle(b).position === 'static') b.style.position = 'relative';
+    b.appendChild(o);
+    setTimeout(function () { o.remove(); }, 700);
+  });
+  document.addEventListener('pointermove', function (e) {
+    if (reduce || e.pointerType === 'touch') return;
+    var c = e.target.closest && e.target.closest('.spot');
+    if (!c) return;
+    var r = c.getBoundingClientRect();
+    c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  }, { passive: true });
 
   function hydrateIcons(root) {
     (root || document).querySelectorAll('[data-ico]').forEach(function (el) { el.outerHTML = I(el.getAttribute('data-ico')); });
@@ -423,7 +419,6 @@
     reveal: reveal,
     countUp: countUp,
     ring: ring,
-    celebrate: celebrate,
     showApp: showApp
   };
   window.t = t;
